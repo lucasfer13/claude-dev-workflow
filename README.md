@@ -71,6 +71,7 @@ Re-run it after every plugin update. Requires Python 3 on `PATH` (for the guard 
 | `skills/dev-task` | runs a development through the workflow (also triggered by "implement…", "fix…") |
 | `skills/dev-resume` | resumes a development from its checkpoint, reconciled against git |
 | `skills/pr-review` | quick read-only review of someone else's PR/MR or branch: quality, AI slop, edge cases (`--deep` for opus) |
+| `skills/agent-retro` | monthly retro over the traces: metrics per phase and at most 3 change proposals the user approves |
 | `skills/install-rules` | installs / updates the rules |
 | `hooks/` | the guard |
 | `rules/` | `CLAUDE.md` rules (§0-§21), reference docs, trace renderer |
@@ -129,6 +130,7 @@ Replaces `product-planning` (uninstall it). Documents moved from `docs/product/<
 ```
 python tests/test_guard.py     # guard cases against a throwaway repo
 python tests/test_blueprint.py # blueprint lint and hooks against the fixture
+python tests/test_agent_retro.py # trace metrics of agent-retro
 scripts/leak-check.sh          # run before every push
 ```
 
