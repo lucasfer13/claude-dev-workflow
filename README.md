@@ -82,56 +82,39 @@ A project-level `CLAUDE.md` or project skills always win over these rules.
 
 ## Plugin 2 — `blueprint`
 
-From an idea — or a new feature for an existing project — to a backlog the development workflow can
-execute. `/blueprint` is the hub: it shows the state of every phase, asks which one to do, and resumes
-or completes any of them.
+For before the code: a new project, or a change too large for one `/dev-task`. One command, `/blueprint`,
+with two paths:
 
-```
-/blueprint-scope   → product-analyst       → PRODUCT.md    vision, roles, scope, MVP, features with AC-ids, NFRs, glossary
-/blueprint-tech    → project architect      → TECHNICAL.md  decisions, data model + ER, integrations, permissions,
-                     | stack architects                     test strategy, threats, rollout, spikes
-                     | solution-architect
-/blueprint-design  → ux-designer + canvas   → DESIGN.md     flows, screens with every state, components, WCAG 2.2 AA
-                                                            (or an explicit "no UI" skip)
-/blueprint-backlog → delivery-manager       → BACKLOG.md    epics → stories → tasks with context pack,
-                                                            Ready when, Done when; goal-based sprints
-after every phase  → /blueprint-review: lint + a fresh blueprint-reviewer, cross-checked against every
-                     earlier doc, fixes to each owner and decisions to you, until 0 BLOCKER / MAJOR
-```
+| | New project | Large change with a functional spec |
+|---|---|---|
+| 1 | Brainstorm 3-5 different approaches | Understand the spec, find gaps |
+| 2 | Idea in half a page | 2-3 ways to fit it in the codebase or a new one |
+| 3 | Architecture and design together, with a clickable prototype | Design and prototype, only if screens change |
+| 4 | **One approval** | **One approval** |
+| 5 | Skeleton working end to end, then small deliveries | Tasks by repo, in order |
 
-- **You decide everything.** Every agent returns options; answers go to `DECISIONS.md` and are never
-  asked twice.
-- **New product or evolution.** Evolutions live in `docs/blueprint/<project>/evolutions/<evo>/` as deltas
-  against the base docs and are merged into them on your approval. The technical and design phases go
-  to the project's own architect / designer when it has them.
-- **Tasks written for a clean session.** Each agent-ready task carries only the facts it needs, where
-  to touch the code, what its dependencies leave behind, what is out of scope, the checks that make it
-  ready and the evidence that makes it done. `/dev-task T-03.2.1` briefs from the pack and records the
-  outcome in `PROGRESS.md`.
-- **Deterministic harness.** `blueprint_lint.py` checks ids, references, coverage (F → US, AC → task →
-  test, MVP feature → screen, screen field → data model), sizes, dependency cycles, pack completeness,
-  approvals by hash, and lists stale items after an upstream change. Hooks deny edits to an approved doc
-  without a version bump and phases out of order, ask before merging an evolution, and lint every write.
-- **Changes** go through `/blueprint-change`: impact by ids, cascade to stale items only, re-approval of
-  only what changed.
-- **Online.** A shared doc (through the host's first-party document connector, e.g. Claude Docs) the
-  team edits and comments on — every edit and comment comes back as a proposal you accept or reject
-  before any doc changes — plus a read-only dashboard page: phase status, traceability matrix, sprints,
-  burn-up, open findings.
-- Checkpoints in `~/.claude/dev-state/` like the development workflow; `/dev-resume` lists them.
+- **Architecture** compares complete proposals (stack, services, repos, hosting) and ends in the real
+  folder tree. An extra service has to justify itself.
+- **Design** compares visual directions on the same screen before prototyping the main journey.
+- **Tasks** are detailed one delivery at a time and say what, not how; `/dev-task T-1` plans the how.
+- **Few questions**: only those that change architecture, design or scope. The rest is listed as taken for granted.
+- **Files** in `docs/blueprint/<name>/`: `BLUEPRINT.md`, `DESIGN.md`, `prototype/`, `TASKS.md`. A small lint checks them
+  and a hook keeps approved content from changing unnoticed.
+- One independent review before approving a large change, or on request.
 
 ```
 /plugin install blueprint@lucasfer13
 ```
 
-Replaces `product-planning` (uninstall it). Documents moved from `docs/product/<slug>/` to
-`docs/blueprint/<project>/`.
+**Coming from 0.2**: the phase commands (`/blueprint-scope`, `-tech`, `-design`, `-backlog`, `-review`, `-change`),
+the online doc and the dashboard are gone, and documents have another format. Finish an open blueprint with 0.2 before updating.
+`/dev-task` still runs its tasks.
 
 ## Development
 
 ```
 python tests/test_guard.py     # guard cases against a throwaway repo
-python tests/test_blueprint.py # blueprint lint and hooks against the fixture
+python tests/test_blueprint.py # blueprint lint and hooks
 python tests/test_agent_retro.py # trace metrics of agent-retro
 scripts/leak-check.sh          # run before every push
 ```

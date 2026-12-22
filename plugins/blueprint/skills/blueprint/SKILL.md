@@ -1,92 +1,109 @@
 ---
 name: blueprint
-description: Hub for defining and planning a new product or an evolution of an existing project — product definition, technical design, UX/UI design, backlog with agent-ready tasks — with a checkpoint, a consistency review after every phase, and a shared online doc the team edits and comments on. Use when the user invokes /blueprint, says "quiero definir un producto", "planifica este evolutivo", "nueva funcionalidad para <proyecto>", "retoma el blueprint", "¿en qué fase está el blueprint?", "define a new feature", "plan this product", or anything equivalent. It shows the state of every phase and asks which one to do, resume or complete.
+description: Plan a new project or a large change before building it — brainstorming, architecture options (stack, repos, folders, services), visual direction with a clickable prototype, one approval, then small tasks for /dev-task. Use when the user invokes /blueprint or says "quiero hacer una app", "tengo una idea", "vamos a planificar este evolutivo", "cómo encajo este funcional", "divide esto en tareas", "prepara la siguiente entrega", "retoma el blueprint", "plan this project", "how does this feature fit", or anything equivalent. Not for a change that fits in one /dev-task.
 ---
 
-# /blueprint
+# Blueprint
 
-You (main thread) orchestrate and are the only one who talks to the user. Agents ship as
-`blueprint:<name>` when installed as a plugin. `<skills>` = the parent of this skill's directory.
+`$ARGUMENTS`
 
-- Contract (ids, layout, return format, context pack): `<skills>/blueprint/reference/contract.md`
-- Transitions and gate criteria: `<skills>/blueprint/reference/transitions.md`
-- Online doc and dashboard: `<skills>/blueprint/reference/online.md`
-- Lint: `python <skills>/blueprint/scripts/blueprint_lint.py <root>` · approve: `--approve <doc>`
+Decide what is expensive to change later, see it working early, and leave the rest to each task.
+You do all of it in this conversation: ask, propose, write. Talk and write in the user's language.
 
-## 1. Locate
+## Which path
 
-1. **Mode and project.** Current repo with a `docs/blueprint/<project>/` → that project. The user names
-   a new feature for an existing project → **evolution** `docs/blueprint/<project>/evolutions/<evo>/`
-   (base = the project root if it has approved docs; none → the technical owner documents the as-is of
-   the affected area only). Nothing yet → **new**. Confirm mode, project and slug in one question.
-2. **Project agents.** Read the project `CLAUDE.md`, project skills and agent descriptions: the
-   project's own architect, designer, implementers and entry skill (contract §6). Remember them for
-   the briefs.
-3. **Checkpoint** `~/.claude/dev-state/<repo-key>/blueprint-<project>[--<evo>].md` (repo-key recipe from
-   the development workflow; no repo → the project folder name). Exists → read it whole and the last
-   block of its `.trace.md`; never re-ask what DECISIONS.md holds. Missing → create it (§5).
-4. **Online sync** when the checkpoint has a doc URL: run `online.md` §2 before anything else.
-
-## 2. State and next step
-
-Print one line per phase: `Producto v3 aprobado · Técnico v2 borrador (2 stale) · Diseño — · Backlog —`
-plus the lint counts and open review findings. Then ask with `AskUserQuestion` — only the options that
-make sense now, no default:
-
-| Option | When | Runs |
+| | **project** — something new and personal | **change** — a large change with a functional spec |
 |---|---|---|
-| Define / complete product | always | `/blueprint-scope` |
-| Technical design | PRODUCT approved | `/blueprint-tech` |
-| UX/UI design (or record "no UI") | TECHNICAL approved | `/blueprint-design` |
-| Backlog | TECHNICAL approved and DESIGN approved or skipped | `/blueprint-backlog` |
-| Review everything | any doc exists | `/blueprint-review full` |
-| Change something approved | any doc approved | `/blueprint-change` |
-| Merge evolution into base | evolution, all docs approved | §4 |
-| Publish / share online | any doc exists | `online.md` §1, §3 |
+| 1 | Brainstorm | Understand the spec |
+| 2 | Idea | Fit: how it enters the codebase, or a new one |
+| 3 | Architecture and design together, with a prototype | Design and prototype, only if screens change |
+| 4 | **One approval** | **One approval** |
+| 5 | Skeleton first, then small deliveries | Tasks by repo, in order |
 
-A phase can be re-entered to complete it: its skill resumes from the doc and its open questions,
-never from scratch. Stale items (lint cascade) are offered first.
+Infer the path from the request; ask only if it could be either. A new product at work with a spec
+takes the *change* path and adds the skeleton. If the whole thing fits in one `/dev-task`, say so and
+stop here.
 
-## 3. Every phase ends the same way
+Match the size of the answer to the project. A personal app needs a page and a good prototype, not
+roles, metrics, compliance or scaling plans. Add those only when the project really has them.
 
-`phase skill → /blueprint-review <scope> (loop until clean) → gate block (transitions.md) → user
-approves → blueprint_lint.py --approve <doc> → publish online + dashboard → checkpoint → back to §2`.
-"Sí, pero…" is a change: one more round, not an approval.
+## Files
 
-## 4. Merge an evolution
+`docs/blueprint/<name>/` in the project's repo (new project: its own new folder; several repos: the one
+that leads, confirmed with the user):
 
-Only on the user's explicit yes. Per base doc: status draft + version bump; fold new ids in, replace
-`(changed)` items; changelog `- v<n> · <date> · <what> · merged: evolutions/<evo> · changed: <ids>`
-(the guard asks before this write); lint the base; `/blueprint-review full` on the base; re-approve each
-base doc; mark the evolution checkpoint `completed`.
+- `BLUEPRINT.md` — idea or spec, decisions, architecture. [template](templates/BLUEPRINT.md)
+- `DESIGN.md` — only if there is an interface. [template](templates/DESIGN.md)
+- `prototype/` — the clickable prototype.
+- `TASKS.md` — after the approval. [template](templates/TASKS.md)
 
-## 5. Checkpoint
+The files hold the state: to resume, read them and continue at the first thing missing. Write a file
+when its content is decided, not before. Drop template sections that do not apply. Commit only when
+the user asks.
 
-The development workflow's checkpoint rules (write on transitions, whole-file writes,
-`checkpoint_revision += 1`, no secrets). Frontmatter:
+## Asking
 
-```yaml
-schema_version: 1
-kind: blueprint
-development_id: blueprint-<project>[--<evo>]
-repo_key: <repo-key>
-repo_root: <path or null>
-docs_root: docs/blueprint/<project>[/evolutions/<evo>]
-mode: new | evolution
-title: <product or evolution name>
-status: active | waiting_user | blocked | completed
-task_class: BLUEPRINT
-phase: scope | technical | design | backlog | review | change | online_sync | merge | completed
-docs: "product v3 approved · technical v2 draft · design - · backlog -"
-review_rounds: 0
-project_agents: "architect: <name|none> · designer: <name|none> · entry: <skill>"
-online_doc_url: null
-online_published_versions: null
-dashboard_url: null
-canvas_url: null
-checkpoint_revision: 1
-last_updated: "<ISO-8601 with offset>"
-```
+- Ask only when the answer changes the architecture, the design or the scope. Up to 4 questions at a
+  time, as options with pros and cons.
+- What follows from an earlier answer, the spec or the code is not a question. List it as
+  **"I take for granted"** so the user corrects it at a glance.
+- What only affects one task is not asked now: it goes to that task's `Decide in the task`.
+- Never ask twice. The user takes every decision; you recommend.
 
-Body: `## User Decisions` (pointer to DECISIONS.md, last 5 one-liners) · `## Transitions` · `## Next Action`
-(one concrete step). Each transition block also goes to `<id>.trace.md`.
+## 1. Start
+
+**Project — brainstorm.** Before any document, offer 3-5 approaches that differ in what the thing *is*,
+not in features: one smaller than the user asked, one bolder. One or two sentences each, plus what
+makes it worth doing. The user picks, mixes or rejects; repeat until one clicks. Then write *Idea* with
+at most 3-5 questions: who uses it, the main journey, what is left out.
+
+**Change — understand the spec.** Read it whole and return: the rules in your own words, contradictions,
+and gaps that block a decision. The scope is already decided: do not reopen it or invent features.
+Then read the code it touches and brainstorm **how it fits**: 2-3 ways, such as extending a module, a new
+module or a separate service, each with what it touches, its risk and its cost. Several repos to survey at once is the
+one case for parallel `Explore` agents.
+
+## 2. Architecture
+
+Read [reference/architecture.md](reference/architecture.md). Present 2-3 complete proposals, let the
+user choose, then write the detail: repos, pieces, folder tree, data and contracts, start-up.
+
+## 3. Design
+
+Only with an interface. Read [reference/design.md](reference/design.md). In a new project it runs together with the
+architecture, because each limits the other: references, 2-3 directions on the same screen, choice,
+prototype of the main journey. In an existing product, start from its current design system.
+
+## 4. Approval
+
+1. Run the lint: `python <this skill>/scripts/blueprint_lint.py <folder>`.
+2. *Change* path, or on request: one pass of the `blueprint-reviewer` agent. Fix blockers; the rest go to
+   `Learned` or to the task they affect. A second pass only if a fix changed a decision.
+3. Show in one message: what will be built, the chosen architecture and why, repos to create, the
+   prototype, risks, what is still open. **Stop and ask for approval.**
+4. On a clear yes: the same command with `--approve`. "Yes, but change X" is not a yes.
+
+After it, notes go under `Learned` freely. Changing a decision means `status: draft`, the edit, and a
+new approval of that change only.
+
+## 5. Tasks
+
+- **Skeleton first** for anything new: repo, build, one test, CI, deployment and the thinnest piece of the
+  main journey working from end to end. It proves the architecture before anything is built on it.
+  Creating remote repos, domains or paid services needs its own yes.
+- **Deliveries**: each one leaves something the user can open and use. Slice through every layer, never
+  "all the database, then all the screens".
+- **Write only the next delivery's tasks**; later ones are one line each. In a *change* the user may ask for
+  all of them, to estimate or share out.
+- A task says what and when it is finished, not how. How is planned in its own `/dev-task`, against
+  the code as it is then. Copy into `Context` the decisions it needs, so it stands on its own.
+- Usually 2-6 tasks per delivery. A single task holding several unrelated results gets split.
+
+Close with: the first task, and the advice to run `/dev-task T-1` in a new session.
+To put tasks on GitHub, only if asked: [reference/publish.md](reference/publish.md).
+
+## Next delivery
+
+When a delivery is done: ask what the user thinks after using it, read `Learned` and the finished tasks,
+and compare the architecture with the real code. Adjust what turned out wrong, then write the tasks of
+the next delivery. The list in `Later` is a guess and may be reordered or dropped.

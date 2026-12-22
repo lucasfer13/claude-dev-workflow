@@ -219,14 +219,17 @@ Next: …
 
 ## Blueprint tasks
 
-`$ARGUMENTS` is a blueprint task id (`T-03.2.1`) or the user names one → find it in
-`docs/blueprint/**/BACKLOG.md` (or `backlog/EP-xx.md`).
+`$ARGUMENTS` is a blueprint task id (`T-3`) or the user names one → find it in
+`docs/blueprint/*/TASKS.md`; several matches → ask which.
 
-- The **context pack is your brief**, as written: do not load the blueprint documents unless the pack
-  anchors one. Check `Ready when` first; an unchecked item → stop and say which.
-- An executor such as `react-implementer via /dev-task` names the stack, not an order to delegate.
-- `Done when` lines join the GREEN and gate #2 criteria, each with its evidence.
-- On start and on closing, write the task's row in the blueprint's `PROGRESS.md` (`in-progress` →
-  `done` with branch, review request link, `Done-when n/n`, date) and print `TASK → DONE`. Never edit
-  BACKLOG.md from a development.
-- The same applies when the pack names a project's own entry skill instead of this one.
+- The task is the requirement, not the plan. Research the code as it is now, ask what
+  `Decide in the task` leaves open, and get the plan approved at gate #1 as always.
+- Read `BLUEPRINT.md` and `DESIGN.md` only for what the task cites. Their decisions are taken: contradicting
+  one is a question for the user.
+- A dependency that is not `done` → say so before starting. An empty repo is normal for the skeleton task.
+- `Acceptance` lines join the criteria of QA and gate #2.
+- Set `Status` to `doing` on start and `done` when its review request is merged, or when the user
+  accepts it if there is none. What contradicted the blueprint goes as one line under its `Learned`.
+- Last task of the delivery → suggest `/blueprint` to prepare the next one.
+- Older blueprints keep tasks (`T-03.2.1`) in `BACKLOG.md`: the context pack is the requirement and progress
+  goes to `PROGRESS.md`.
