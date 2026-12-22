@@ -1,13 +1,10 @@
 ---
 name: codebase-researcher
 description: >-
-  Repository fact-finder. Use proactively before architecture planning for non-trivial software
-  changes: it detects which stacks the project really uses (.NET, React, Android, other), locates
-  the relevant areas, describes current behaviour, existing patterns, dependencies, test setup,
-  API documentation, versioning source of truth and git conventions, and separates verified facts
-  from uncertainties. It investigates FACTS ONLY and never designs a solution, never proposes a
-  technology and never modifies the repository. Resume the same instance for targeted follow-up
-  research instead of spawning a new one.
+  Repository fact-finder. Optional: the main conversation researches by default. Use it for a large
+  survey whose raw output is not needed again: many unfamiliar files, an unmapped repo or a cross-repo
+  question. Returns verified facts with file paths, separated from uncertainties. Never designs a
+  solution and never modifies the repository.
 model: haiku
 effort: medium
 memory: local

@@ -1,138 +1,232 @@
 ---
 name: dev-task
 description: >-
-  Run a software development task through the global orchestrated agent workflow: work-item context
-  from an optional issue tracker, task classification, codebase research, stack-routed architecture,
-  an approval gate on the plan, TDD RED to GREEN, documentation and version maintenance, code
-  review, and a second approval gate before the review request (PR/MR). Use when the user invokes
-  /dev-task, and equally whenever they say "haz la PROJ-123", "implementa…", "añade…", "arregla…",
-  "corrige este bug…", "modifica…", "cambia…", "refactoriza…", "crea un endpoint…", "necesito…", or
-  the English equivalents "implement…", "add…", "fix…", "create an endpoint…" or "I need…". Works
-  for .NET, React, Android and other stacks — the stack is detected, never assumed.
+  Run a software development task end to end in the main conversation: work item, classification,
+  research, questions to the user, an approval gate on the plan, TDD RED to GREEN, QA on the running
+  app, documentation, an independent code review and a second approval gate before the review request (PR/MR). Use when the
+  user invokes /dev-task, and equally whenever they say "haz la PROJ-123", "implementa…", "añade…",
+  "arregla…", "corrige este bug…", "modifica…", "cambia…", "refactoriza…", "crea un endpoint…",
+  "necesito…", "revisa esta rama", "prepara la release", or the English equivalents "implement…",
+  "add…", "fix…", "change…", "refactor…", "create an endpoint…" or "I need…". Works for .NET, React,
+  Android, Node and other stacks; the stack is detected, never assumed.
 ---
 
 # /dev-task
 
-`$ARGUMENTS` is the task. It may be a work item (`PROJ-123`), a sentence
-(`Añadir cancelación de reservas`), or a bug report (`Arreglar el crash al volver de background`).
+`$ARGUMENTS` is the task: a work item (`PROJ-123`), a sentence or a bug report. The always-on rules
+(decisions, gates, git, verification, checkpoints) are in the `dev-workflow` section of
+`~/.claude/CLAUDE.md`; this skill is the procedure. A project's own workflow or skills outrank both.
 
-Invoking this skill does **not** mean "do everything without stopping". It runs the workflow defined
-in the `dev-workflow` section of the global `~/.claude/CLAUDE.md`, including
-both approval gates. That section is the authority; this file is the entry point and the checklist.
+You do the work yourself, in one context: whoever reads the code also plans it, writes it, tries it and
+documents it. The one default subagent is the reviewer, because it has not seen your reasoning.
 
-You are the ORCHESTRATOR. You are the only one who talks to the user.
+```
+work item → classify → research → QUESTIONS → plan → GATE #1
+→ branch → RED → GREEN → refactor → QA → docs → independent review → GATE #2 → version → PR / MR → close
+```
 
-Every development started here is **checkpointed**: persistent state in
-`~/.claude/dev-state/<repo-key>/<development-id>.md`, owned by you, written at state transitions —
-see §19 of the global rules; write it from `~/.claude/dev-workflow/reference/checkpoint-template.md`
-(full schema and `repo-key` recipe in `checkpoint-schema.md`, only when in doubt). To pick a development back up later, use `/dev-resume` (or
-just say "continúa con la PROJ-123"). The approval gates are unchanged.
+## 3. Classify
 
-## Sequence
+`READ_ONLY | TRIVIAL | STANDARD | COMPLEX | BUG | DOCUMENTATION_ONLY | RELEASE_PREPARATION | CODE_REVIEW`,
+from the request and a quick inspection. In doubt → STANDARD.
 
-0. **Checkpoint.** As soon as the request is identified as an active development, create the
-   checkpoint — even before a work item exists (`local-YYYYMMDD-HHmm-<slug>`, migrated to
-   `<PREFIX>-<n>` when the work item appears). From then on, write it at every state transition
-   listed in §19: work item, research, user decisions, each plan version and its approval, **before
-   delegating any mutating phase**, branch creation, TDD RED, each significant implementation block,
-   any block or unexpected failure, TDD GREEN, documentation, review, before review-request approval,
-   after the version bump, after the review request. On `TRIVIAL`, checkpoint only if it earns it,
-   and keep it minimal.
+- **READ_ONLY**: answer. No branch, no gate.
+- **TRIVIAL**: global §5.
+- **DOCUMENTATION_ONLY**: micro plan → approval → edit → targeted check. No reviewer.
+- **CODE_REVIEW**: `code-reviewer`, read-only, until the user asks for fixes.
+- **RELEASE_PREPARATION**: `~/.claude/dev-workflow/reference/release-and-review.md` §12.
+- **BUG**: §10. **STANDARD / COMPLEX**: §6.
 
-1. **Work item.** `$ARGUMENTS` names a work item → read it first yourself, if `work_item.mcp_server`
-   is configured, and write the `WORK_ITEM` block (§4); `issue-tracker-coordinator` only for
-   searches, parent inference or creation. That block is the input to everything downstream. No work
-   item and config `work_item.required` is true → ask once whether to create the task; never create
-   it unasked; never invent a work item id or a branch name built from one.
-   (The tracker integration may only support creating subtasks of an existing parent — see §4 of the
-   global rules.)
+**`--evaluate`** (`/dev-task <id> --evaluate`): an evaluation, not a development. Classify `READ_ONLY` and
+write the checkpoint with `verdict` (`defect` | `not_code`), `verdict_reason` and `verdict_at`. One
+checkpoint per work item and repo: an existing development checkpoint is opened, never duplicated;
+re-evaluating rewrites `verdict*`. A later `/dev-task <id>` without the flag reclassifies that same file
+(`status: active`, new `task_class`, `verdict*` kept).
 
-2. **Classify**: `READ_ONLY | TRIVIAL | STANDARD | COMPLEX | BUG | DOCUMENTATION_ONLY |
-   RELEASE_PREPARATION | CODE_REVIEW`. Quick inspection if needed. In doubt → STANDARD.
+## 6. STANDARD / COMPLEX
 
-   **`--evaluate`** (`/dev-task <id> --evaluate`): an evaluation, not a development. Classify `READ_ONLY`
-   and write the checkpoint with `verdict` (`defect` | `not_code`), `verdict_reason` and `verdict_at`
-   instead of a development checkpoint. One checkpoint file per work item and repo: an existing
-   development checkpoint is opened, never duplicated; re-evaluating rewrites `verdict*`.
+1. **Start.** Read the work item (global §4). Check that the target branch does not already contain the
+   work. Create the checkpoint; with no work item its id is `local-YYYYMMDD-HHmm-<slug>`.
+2. **Load the stack skill** for what the code really uses: `dev-workflow:dotnet-craft`, `react-craft`,
+   `android-craft` or `node-craft`. Only the relevant ones; none for another stack.
+3. **Research.** Find the seam, the closest analogue, the affected tests and the folder layout. Stop
+   when you can name the choices and the files. Never repeat a search.
+4. **Questions.** Ask with `AskUserQuestion`: each open choice as options with pros and cons, and
+   `file:line` context. Nothing pre-selected; a one-line hint is fine. List the conventions you follow
+   without asking. An answer that rejects the premise means reframing the question, not forcing an
+   option. Never re-ask a settled one.
+5. **Plan.** Sections that apply: Goal · Current behavior · Proposed solution · API contract ·
+   Persistence · Validation / Business Rules · Error Handling · Tests · QA (acceptance criteria and how to
+   start the app, or why it does not apply) · Documentation · Files ·
+   Risks / Preconditions · Out of Scope. Record the user's answers verbatim. Name exact files and
+   signatures, never method bodies. Under 150 lines; up to 300 for several areas or no precedent. Beyond
+   that it is two tasks. Save it as `<id>.plan.md` next to the checkpoint, with its fingerprint. It must be
+   enough for a clean session to implement. End it with one line, `Implementation: <who> because <why>`:
+   - **Here, on the current model**: the default. Short work, or delicate work such as concurrency,
+     migrations, unusual integrations or code with no precedent.
+   - **New session on Sonnet**: long, mechanical work with a clear analogue in the repo.
+   - **Parallel implementers**: independent slices or repos (below).
+6. **Gate #1** (global §7). Show the plan and stop: "¿Apruebas este plan para empezar el desarrollo?" The
+   user can change the `Implementation` line when approving. For a new session, write the checkpoint and
+   stop with the two steps: `claude --model sonnet`, then "continúa con la PROJ-123". Never switch model
+   mid-session: it discards the prompt cache.
+7. **Branch, implement, QA, document** (§9), then **review** (§15) and **gate #2** (§14).
+8. **Review request.** Read `release-and-review.md` §12 and §16, bump the version if it is manual, verify
+   quickly, push and create it yourself. Then close the checkpoint.
 
-   **Starting after an evaluation**: `/dev-task <id>` without the flag, when a `completed` `READ_ONLY`
-   checkpoint exists for that work item, reclassifies that same file (`status: active`, new `task_class`,
-   `verdict*` kept) instead of creating another.
+### Optional: `/goal` between the gates
 
-3. **Route.**
-   - READ_ONLY → answer it with whichever agents help. No branch, no implementation gate.
-   - TRIVIAL → quick inspection → **micro plan** → STOP for approval → one implementer
-     (test/change/test in one run) → targeted verification → report. If complexity appears,
-     `FAST_PATH_ESCALATION_REQUIRED` and reclassify.
-   - DOCUMENTATION_ONLY → quick research → micro plan → approval →
-     `documentation-release-maintainer` → targeted validation.
-   - CODE_REVIEW → `code-reviewer`, read-only.
-   - RELEASE_PREPARATION → the release flow in `~/.claude/dev-workflow/reference/release-and-review.md` §12.
-   - BUG → the bug workflow: research → `debugger` → root cause → architect → fix plan → approval →
-     regression test first → RED → implementer → GREEN → documentation → review.
-   - STANDARD / COMPLEX → the full workflow below.
+Between gate #1 and gate #2 the work can run without stopping. When the plan is long, offer the user this
+line to type once it is approved; never set it yourself, and never use it for questions or the plan:
 
-4. **STANDARD / COMPLEX.**
-   `codebase-researcher` → stack routing → the relevant architect(s) only, in parallel when
-   independent → research loop (resume the **same** researcher, max 3) → planning loop (ask the user,
-   resume the **same** architect) → one unified plan.
+```
+/goal Plan <id> implemented; build and full suite green with totals shown; every acceptance
+criterion tried on the running app or QA not applicable; review with no CRITICAL or IMPORTANT open. Also stop if I must decide something, or after 30 turns.
+```
 
-5. **Approval gate #1.** Show the plan, then STOP and ask for approval in the user's language, e.g.
-   "¿Apruebas este plan para empezar el desarrollo?" / "Do you approve this plan?"
-   `PLAN_APPROVED = false` until an unambiguous yes. "Sí, pero cambia X" is **not** approval — resume
-   the architect and ask again. Until approved: no branch, no edit, no new test, no migration, no
-   commit, no push.
+Its evaluator only reads the conversation, so show the real totals and results there. Gates, attempt limits
+and `PLAN_DEVIATION_REQUIRED` still apply. `/loop` is for polling, such as CI or an open PR, not for this.
 
-6. **Implement.** Detect `DEVELOPMENT_BRANCH` (`dev` vs `develop` — never hardcoded, saved to memory)
-   → create the branch safely with the repo's real naming convention → implementer(s), each owning
-   its slice's RED → GREEN (`test-engineer` only when §9 says it earns itself) → refactor if it earns
-   it → run the relevant suite with the project's real commands. Every brief says: few tests, short
-   comments (global `CLAUDE.md` §9, §2).
+### When another subagent pays off
 
-7. **Finish.** `documentation-release-maintainer` (comments, OpenAPI/Swagger/Scalar, CHANGELOG,
-   version metadata) → `code-reviewer` → quality loop (max 2) → final validation.
+Delegate work that needs little context from this conversation and returns a compact result:
 
-8. **Report + approval gate #2.** Compact real-data report, then STOP and ask, in the user's
-   language, e.g. "¿Validas el desarrollo y quieres que prepare/publique la MR?" / "Do you validate
-   this development and want me to prepare/publish the review request?"
-   `MR_APPROVED = false` until then.
+- **Independent slices in parallel**, with separate files or repos and a settled contract, such as a .NET
+  API and a React client: one `*-implementer` per slice, after gate #1.
+- **A large survey** whose output you will not need again: many unfamiliar files, another repo →
+  `codebase-researcher` or `Explore`.
+- **Fresh eyes** on a bug where three hypotheses have failed → `debugger`.
+- **High-risk QA** (§9) → `qa-engineer`.
+- **The user asks** for a specific agent.
 
-9. **Review request.** Prepare the integration: version bump per config `versioning` (§12 of
-   `~/.claude/dev-workflow/reference/release-and-review.md`; if the pipeline owns it, do not
-   duplicate it) → quick verification → commit → push → you create the review request yourself with
-   the tool in config `review_request.tool` or its MCP server (title from
-   `review_request.title_format`, sections from `review_request.sections`, from the actual diff —
-   rules in `release-and-review.md` §12 and §16; the guard hook rejects a malformed one). No
-   publisher agent unless the user asks for it.
+Everything else stays here, including one slice after another and the plan, code and docs of the same
+change. `*-architect`, `test-engineer`, `documentation-release-maintainer`, `issue-tracker-coordinator`
+and `review-request-publisher` run only when the user asks or one of these cases fits.
+
+Briefs stay under 300 words: plan path, tasks, decisions not in the plan, repo constraints. An
+implementer needs `PLAN_STATUS: APPROVED` and the plan path. Subagents never ask the user: they return
+questions to you. Never two agents on the same files, and never parallel version bumps or branch
+operations. Check their numbers yourself.
+
+## 9. Implement: TDD
+
+`RED → GREEN → REFACTOR`, tests before behaviour, for STANDARD, COMPLEX and BUG.
+
+- **RED**: run the test and see it fail for the right reason: missing behaviour, wrong result, or a
+  planned member that does not exist yet. A broken fixture, path, restore or syntax is not a RED.
+- **GREEN**: the plan, implemented with the least accidental complexity. Then run the relevant suite.
+- **REFACTOR** only for a concrete gain, tests still green, no wider scope.
+- **Few tests**: core behaviour, edge cases that can really happen, one regression per bug, contracts a
+  client reads. Normally 3-8 per slice. None for mappings, field copies, getters, framework behaviour,
+  or an assertion on a stub the test itself set up. Parameterise instead of repeating.
+- **`TDD_EXCEPTION`**, with one line of why: docs, generated code, visual-only changes, config with no
+  harness, or disproportionate test infrastructure.
+- **No surplus code**: no parameter, wrapper, interface or option without a caller, no helper that
+  already exists (grep first), no handling for cases that cannot happen here.
+
+**Then QA on the running product**, when the change alters behaviour visible from outside: a screen, an
+endpoint, a message, a job. Skip it, with the reason, for docs, config, internal refactors or a library
+with nothing to start.
+
+- Start the affected service or frontend and exercise **every acceptance criterion of the approved plan**,
+  plus the edge cases that can really happen and the closest existing flow. Judge against the criterion,
+  not against what the code does, and show what you observed: response, screen, log, side effect.
+- Fix what fails here, with a regression test at the lowest level that catches it, then try it again.
+- **Leave E2E tests** for what you proved: normally 1-4, deterministic, in the project's own harness. No
+  harness → propose one; a new dependency is the user's decision.
+- Local or test environments only, never production. Stop the processes you started, remove your data.
+- **Delegate it to `qa-engineer`** instead (or the project's own QA agent) only for payments, permissions,
+  possible data loss, flows across several services, or when the user asks. Brief: criteria, start command,
+  branch, allowed environment; not your reasoning. Read and run the E2E tests it leaves, then commit them.
+  Fixes are yours; it re-tests only what they affect, at most twice. `BLOCKED` is never a pass.
+
+**Then document your own change**, before the review: remove temporary comments, fix API docs (OpenAPI is
+the source, not the viewer), follow the repo's real CHANGELOG convention, and grep the repo for docs that
+still describe the old behaviour. Check that the diff has no work-item ids in comments.
+
+## 10. Bugs
+
+`Symptom → Evidence → Hypothesis → Verification → Root cause`, then questions, fix plan, gate #1,
+regression test first, fix. Reproduce it or say why you cannot. After three hypotheses without new
+evidence, stop guessing: get new evidence or bring in `debugger`. For library questions: installed
+version → its real code → official docs → official issues → other sources.
+
+## 11. Deviations
+
+Naming, imports, compile fixes and other details compatible with the plan are yours. **Stop** with
+`PLAN_DEVIATION_REQUIRED` when the code needs an unplanned migration, contract, dependency, service,
+storage or architecture change, noticeably more scope, or an open choice that neither plan nor repo
+settles. Say what the plan assumed and what the code requires, give options, update the plan and go
+through gate #1 again.
+
+## 14. Gate #2 report
+
+Real data only, then stop: "¿Validas el desarrollo y quieres que prepare/publique la PR?"
+
+```
+Development ready
+Work item · Branch → Target
+Changes: …
+TDD: RED … / GREEN …
+Validation: build · tests (total vs baseline) · format
+Documentation: …
+Review: open findings, or none
+QA: scenarios passed / total · E2E tests added · not tested, or why it did not apply
+Look here: 2-4 file:line anchors, riskiest or unreviewed first
+Risks / Preconditions / Not verified: …
+```
+
+## 15. Independent review
+
+- Run `dev-workflow:code-reviewer` once, on finished work, when the diff changes code, tests, project
+  files or manifests. Skip it for a diff with only docs, comments or markdown.
+- **Use a model that did not write most of the diff**: you on Opus → pass `model: sonnet`; you on Sonnet
+  → `model: opus`. Never one listed in config `forbidden_models`.
+- Brief: diff range, plan path, what is already verified, and the QA evidence per criterion. Not your
+  reasoning. Ask it to check that each criterion has real evidence and that no E2E test locks in a bug.
+- If the diff touches PII, auth, credentials or an external integration, also run the project's security
+  reviewer when it has one; otherwise ask this reviewer to cover it explicitly.
+- Fix CRITICAL and IMPORTANT findings yourself, with a regression test when useful. Each finding ends
+  fixed, deferred or rejected with a reason. Re-review only the fix diff, only after a blocking
+  finding, at most twice; then show the user what is still open.
+- If a review fix changes behaviour, run the affected E2E tests and scenarios again.
+
+## 21. Acceptance criteria and trace
+
+Every phase has criteria in `~/.claude/dev-workflow/reference/transitions.md`; read the section of the
+phase you are closing. ✔ only with evidence seen in this session. "Not applicable" needs a reason. A ✘
+gets two attempts inside its phase, then stop and show it.
+
+**Report only at four points**: gate #1, gate #2, closure, and a stop on a ✘. Between them keep working:
+one line in the checkpoint's `## Transitions` per phase, no printed block. On approval of the plan, append
+only the header `## <time> · PLAN → APPROVED` to the trace: it dates gate #1 for `/agent-retro`.
+
+At a report point, print one block covering every phase since the previous one, append it to
+`<id>.trace.md` under `## <YYYY-MM-DD HH:mm> · FROM → TO`, and republish the trace page
+(`checkpoint-schema.md` §9):
+
+```
+▶ APPROVED → READY · PROJ-123
+Phases: BRANCH · RED · GREEN · QA · DOCUMENTED · REVIEWED
+Done: …
+Criteria: 3-8 lines, ✔ ✘ ⚠ – with the evidence
+Findings: n CRITICAL · n IMPORTANT        ← once reviewed, as first reported
+Fix loops: n                              ← review rounds after the first
+Attempts: QA ✘ <what failed>; GREEN ✘ …   ← failures already solved, by phase; omit if none
+Review: commands and shas only
+Next: …
+```
 
 ## Blueprint tasks
 
 `$ARGUMENTS` is a blueprint task id (`T-03.2.1`) or the user names one → find it in
 `docs/blueprint/**/BACKLOG.md` (or `backlog/EP-xx.md`).
-- The **context pack is the brief** to the architect, as written — do not load the blueprint documents
-  unless the pack anchors one. The task's `Ready when` is checked first; an unchecked item → stop and
-  say which.
-- Its `Done when` lines are added to the acceptance criteria of the closing transitions (GREEN and
-  gate #2), each with its evidence.
+
+- The **context pack is your brief**, as written: do not load the blueprint documents unless the pack
+  anchors one. Check `Ready when` first; an unchecked item → stop and say which.
+- An executor such as `react-implementer via /dev-task` names the stack, not an order to delegate.
+- `Done when` lines join the GREEN and gate #2 criteria, each with its evidence.
 - On start and on closing, write the task's row in the blueprint's `PROGRESS.md` (`in-progress` →
   `done` with branch, review request link, `Done-when n/n`, date) and print `TASK → DONE`. Never edit
   BACKLOG.md from a development.
 - The same applies when the pack names a project's own entry skill instead of this one.
-
-## Non-negotiables
-
-- Checkpoint written before every mutating phase, and immediately when blocked. `Next Action` is
-  always one concrete executable step.
-- Both approval gates. No silent scope growth.
-- Every phase transition prints its block with acceptance criteria and evidence (global `CLAUDE.md`
-  §21, per-phase criteria in `~/.claude/dev-workflow/reference/transitions.md`), appends it to
-  `<id>.trace.md` (artifact republished only at gate #1, gate #2, closure, and any stop on a ✘), and
-  adds a line to the checkpoint's `## Transitions`.
-- Architect pass 1 is questions only; the user takes every decision.
-- Never assume the stack. Never assume `dev` vs `develop`. Never invent a scope, a work item id, a
-  version number or a test result.
-- With the `revision` versioning convention, a feature going into dev/develop moves **REVISION
-  only** — never MINOR.
-- Do not over-orchestrate: an obvious change gets a micro plan and the main thread edits it itself.
-- If a project has its own dedicated agents and workflow skills, use those instead — they
-  outrank this one. The main thread still orchestrates.

@@ -1,13 +1,17 @@
 # Phase transitions — criteria, summary, review
 
-Referenced by global `CLAUDE.md` §21. Every criterion is blocking unless marked ⚠. **H** = enforced by
-the plugin's PreToolUse hook as well. Each block the user gets: `Done · Criteria · Review · Next`
-(plus `Agent` and `Attempts` when they apply) — written in the user's language; the render script
-accepts the Spanish equivalents too. "Review" = commands and shas only.
+Referenced by §21 of the `dev-task` skill. Every criterion is blocking unless marked ⚠. **H** = enforced
+by the plugin's PreToolUse hook as well.
 
-Phase names (the `TO` of each block, also what the trace page's rail reads):
-`CLASSIFIED · QUESTIONS · PLAN · APPROVED · BRANCH · RED · GREEN · REFACTORED · DOCUMENTED · REVIEWED ·
-READY · REVISION · MR · COMPLETED`; cross-cutting: `ROOT CAUSE · PLAN_DEVIATION · DONE · RESUMED`.
+**Check every phase; report only at gate #1, gate #2, closure and a stop on a ✘.** Between those points a
+phase leaves one line in the checkpoint's `## Transitions`. The report block is `Phases · Done · Criteria ·
+Review · Next` (plus `Findings`, `Fix loops`, `Attempts` and `Agent` when they apply; format in §21), in the user's language; the render script
+accepts the Spanish equivalents too. `Phases` lists the phases closed since the last block, by the names
+below. "Summary" is what the block should draw from; "Review" = commands and shas only.
+
+Phase names (used in `FROM → TO` and `Phases`; the trace page's rail reads both):
+`CLASSIFIED · QUESTIONS · PLAN · APPROVED · BRANCH · RED · GREEN · REFACTORED · QA · DOCUMENTED ·
+REVIEWED · READY · REVISION · MR · COMPLETED`; cross-cutting: `ROOT CAUSE · PLAN_DEVIATION · DONE · RESUMED`.
 
 ## 1 · REQUEST → CLASSIFIED · auto
 - Class with a one-line reason
@@ -20,30 +24,30 @@ READY · REVISION · MR · COMPLETED`; cross-cutting: `ROOT CAUSE · PLAN_DEVIAT
 Summary: class and why · ticket subject/status/assignee · target branch + last commit · workflow and agents · contradictions found.
 Review: `git log --oneline -5 origin/<dev>` · the ticket.
 
-## 2 · CLASSIFIED → QUESTIONS · architect pass 1 · human gate
-- Architect chosen by the stack found, with reason
+## 2 · CLASSIFIED → QUESTIONS · human gate
+- Stack skill loaded for the stack found, or none applies
 - Survey names the seam, the closest analogue and the affected tests and doubles
 - Every verified fact cites `file:line` or the query run
 - Every choice with more than one reasonable answer as options (≥2, pros/cons); none taken
 - Repo conventions listed apart, as "following existing convention"
-- Pending consultants or research named
 
 Summary: framing in 3-5 lines · questions with options · conventions not asked · ticket/handoff/code contradictions.
 Review: plan file §1-§2 · open 1-2 cited `file:line`.
 
-## 3 · QUESTIONS → PLAN · pass 2 · auto
+## 3 · QUESTIONS → PLAN · auto
 - Every question answered; answers verbatim in the plan
 - No new decision taken without asking
-- Each task: agent, exact files, signatures (no bodies)
+- Each task: exact files, signatures (no bodies); a delegated slice names its agent and why (§6)
 - Tests 3-8 per slice, one line each; existing tests that change listed
+- Acceptance criteria and start command for QA, or why QA does not apply
 - Risks and out of scope; ≤150 lines (one repo) or ≤300
 
-Summary: tasks one line each with agent · new and affected tests · layers/contracts touched and not · main risk.
+Summary: tasks one line each · new and affected tests · layers/contracts touched and not · main risk.
 Review: plan §3 against your answers · plan tests: does any existing assertion change value?
 
 ## 4 · PLAN → APPROVED · gate #1 · human gate
 - Explicit approval of this plan version (§7); "sí, pero…" → back to 3
-- Trace artifact published (first time) and its URL in `trace_artifact_url`
+- Block printed before asking; trace artifact published (first time) and its URL in `trace_artifact_url`
 - `plan_fingerprint` stored in the checkpoint
 
 Summary: goal, behaviour change, out of scope · task count, planned tests, expected suite total · risks.
@@ -79,7 +83,7 @@ Review: `git show <test-sha>`.
 - Writes to a live external environment (via MCP) listed in the trace: entity, action, how to revert
 - Commits pushed; local == remote
 
-Summary: files per layer with lines added · commits with sha and subject · totals vs baseline · agent's minor decisions · off-plan files.
+Summary: files per layer with lines added · commits with sha and subject · totals vs baseline · minor decisions taken · off-plan files.
 Review: `git diff --stat <dev>...HEAD` · `git log --oneline <dev>..HEAD`.
 
 ## 8 · GREEN → REFACTORED · optional
@@ -90,7 +94,18 @@ Review: `git diff --stat <dev>...HEAD` · `git log --oneline <dev>..HEAD`.
 Summary: what and why in one line, or "not applicable" and why.
 Review: `git show <refactor-sha>`.
 
-## 9 · GREEN → DOCUMENTED · auto
+## 8b · GREEN → QA · auto
+- Tried on the running service or frontend by the main thread, or by a QA agent in the high-risk cases of
+  §9; or skipped with reason
+- Every acceptance criterion exercised, each with observed evidence
+- 0 open failures; each one fixed (sha) and tried again
+- New E2E tests run green and committed; or none, with the reason
+- No production environment touched; started processes stopped
+
+Summary: scenarios passed / total · failures → fix · E2E tests added · not tested and why.
+Review: E2E test files · the start command.
+
+## 9 · QA → DOCUMENTED · auto
 - Ticket/plan-id grep on comments of the diff: empty (**H**)
 - Comment lines < ¼ of added code lines over the development diff (**H**, blocking)
 - Stale-doc grep over the repo: clean
@@ -106,11 +121,10 @@ Review: `git diff <dev> -- CHANGELOG.md`.
 - Diff touches PII, auth, credentials or an external integration → security reviewer ran too
 - 0 CRITICAL / IMPORTANT open
 - Each finding has a destination: fixed (sha), deferred (ticket) or rejected (reason)
-- Fixes re-verified: build and totals
-- Main thread's independent grep for what the reviewer may have missed
+- Fixes re-verified: build and totals, plus the affected QA scenarios when behaviour changed
 - At most 2 fix loops (§15); then back to the user
 
-Summary: severity → finding → destination · what the reviewer did not cover · what the independent check found.
+Summary: severity → finding → destination · what the reviewer did not cover.
 Review: rejected and deferred findings · `git show <fix-sha>`.
 
 ## 11 · REVIEWED → READY · gate #2 · human gate
@@ -123,7 +137,7 @@ Review: rejected and deferred findings · `git show <fix-sha>`.
 - A shared library/package changed → consumers listed and a local pack verified
 - Trace artifact republished, so the page you review is current
 
-Summary: development report (§14) · all earlier transitions as n/n ✔ · pending and unverified.
+Summary: development report (§14) · phases closed since gate #1 · pending and unverified.
 Review: the trace page · `git diff <dev>...HEAD`.
 
 ## 12 · MR APPROVED → REVISION · auto

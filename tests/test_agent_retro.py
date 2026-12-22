@@ -63,5 +63,34 @@ class MetricTests(unittest.TestCase):
         self.assertEqual((self.m["rework"], self.m["attempts"]), (1, 1))
 
 
+COMPACT = """## 2026-12-14 09:00 · REQUEST → PLAN
+Phases: CLASSIFIED · QUESTIONS
+## 2026-12-14 10:00 · PLAN → APPROVED
+## 2026-12-14 16:30 · APPROVED → READY
+Phases: BRANCH · RED · GREEN · QA · DOCUMENTED · REVIEWED
+Criteria:
+- ✔ suite 48 passed
+Findings: 1 CRITICAL · 2 IMPORTANT
+Fix loops: 2
+Attempts: QA ✘ toolbar showed the defaults; GREEN ✘ new warning CS8618
+"""
+
+
+class CompactTraceTests(unittest.TestCase):
+    """One block covers every phase between two gates."""
+
+    def setUp(self):
+        self.m = tm.metrics(tm.parse(COMPACT))
+
+    def test_resolved_failures_are_charged_to_the_phase_they_name(self):
+        self.assertEqual(self.m["failures"], [("qa", "QA ✘ toolbar showed the defaults"), ("build", "GREEN ✘ new warning CS8618")])
+
+    def test_lead_time_runs_from_the_approval_to_gate_2(self):
+        self.assertEqual(self.m["lead_h"], 6.5)
+
+    def test_fix_loops_and_findings_are_counted(self):
+        self.assertEqual((self.m["rework"], self.m["critical"], self.m["important"]), (2, 1, 2))
+
+
 if __name__ == "__main__":
     unittest.main()

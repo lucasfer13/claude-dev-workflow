@@ -72,7 +72,7 @@ dirty_worktree_at_checkpoint: false
 
 Keep only sections with content. `Next Action` is mandatory: one concrete executable step + the expected
 next state. `Transitions`: one line per transition, append-only (`<YYYY-MM-DD HH:mm> FROM → TO · n/n ✔ ·
-evidence`); the full block goes to `<id>.trace.md`.
+evidence`); report blocks (gates, closure, a stop on a ✘) go to `<id>.trace.md`.
 
 **Every write**: `checkpoint_revision += 1`, refresh `last_updated`, `git_head_at_checkpoint`,
 `dirty_worktree_at_checkpoint`; one whole-file write (or temp file + move). Material plan change →

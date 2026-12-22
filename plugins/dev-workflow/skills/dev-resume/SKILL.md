@@ -112,9 +112,9 @@ Destroy nothing. Reset nothing. Let the user decide.
   the repository state is compatible → **the approval still stands.** Do not ask
   "¿Apruebas este plan?" again merely because the session changed. Continue from the pending phase.
   The same holds for `mr_approved: true`.
-- `research_status: complete` → do not re-run the full researcher. Research again only if the next
-  action requires it, new evidence appeared, an architect asks for it, or the repo changed materially.
-- `plan_approved: true` → do not re-launch an architect. Architecture re-enters only on
+- `research_status: complete` → do not research again unless the next action requires it, new
+  evidence appeared, or the repo changed materially.
+- `plan_approved: true` → do not plan again. Planning re-enters only on
   `PLAN_DEVIATION_REQUIRED` or when the user changes a requirement.
 - `tdd_red: true, tdd_green: false` → do not redesign the tests. Verify the relevant test still
   exists, then drive to GREEN. If reality is already GREEN because of work done after the last write,
@@ -147,7 +147,8 @@ ahead.
 
 ## Step 6 — write before you work
 
-Before delegating the resumed phase, write the checkpoint (reconciled state, new
+Load the `dev-workflow:dev-task` skill for the procedure of the remaining phases, plus the stack skill it
+names (§6). Before starting the resumed phase, write the checkpoint (reconciled state, new
 `checkpoint_revision`, `Next Action` naming the phase about to run). That way an abrupt end to this
 session is recoverable too.
 
