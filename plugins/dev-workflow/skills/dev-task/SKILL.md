@@ -128,12 +128,19 @@ operations. Check their numbers yourself.
 endpoint, a message, a job. Skip it, with the reason, for docs, config, internal refactors or a library
 with nothing to start.
 
+- **Start from the project's recipe**, `.claude/skills/verify/SKILL.md`, if it exists; it says how to run and
+  try this product. After QA, correct what was wrong or missing in it.
 - Start the affected service or frontend and exercise **every acceptance criterion of the approved plan**,
   plus the edge cases that can really happen and the closest existing flow. Judge against the criterion,
   not against what the code does, and show what you observed: response, screen, log, side effect.
 - Fix what fails here, with a regression test at the lowest level that catches it, then try it again.
 - **Leave E2E tests** for what you proved: normally 1-4, deterministic, in the project's own harness. No
   harness → propose one; a new dependency is the user's decision.
+- **No recipe yet** → write it from what you just ran, in the same branch, and list it in the plan's Files so
+  the user can say no (in a shared repo the team sees it). Under 60 lines, frontmatter `name: verify` and a
+  `description` of when to use it: start and stop commands and how to know it is ready · main journeys, step
+  by step, with the expected result · test data and accounts, never secrets · E2E command · known traps. Only
+  commands seen working. This task's own scenarios stay out unless they are a main journey.
 - Local or test environments only, never production. Stop the processes you started, remove your data.
 - **Delegate it to `qa-engineer`** instead (or the project's own QA agent) only for payments, permissions,
   possible data loss, flows across several services, or when the user asks. Brief: criteria, start command,
@@ -227,7 +234,7 @@ Next: …
 - Read `BLUEPRINT.md` and `DESIGN.md` only for what the task cites. Their decisions are taken: contradicting
   one is a question for the user.
 - A dependency that is not `done` → say so before starting. An empty repo is normal for the skeleton task.
-- `Acceptance` lines join the criteria of QA and gate #2.
+- `Acceptance` lines join the criteria of QA and gate #2. A `Security` section goes into the reviewer's brief.
 - Set `Status` to `doing` on start and `done` when its review request is merged, or when the user
   accepts it if there is none. What contradicted the blueprint goes as one line under its `Learned`.
 - Last task of the delivery → suggest `/blueprint` to prepare the next one.

@@ -51,6 +51,12 @@ If the `dev-workflow` plugin is installed, its `<stack>-craft` skill has the rul
 Main entities, how they relate, who owns each. Fields only when they are a decision. Each API, event or
 external system: what crosses it and what happens when it fails.
 
+## Security
+Only with users, money, personal data or anything the public can write to. 3-5 lines sized to the project:
+what is worth protecting, who could realistically go after it or break it by accident, what stops them, and
+which risks are accepted and why. The accepted ones matter as much: they stop later tasks from adding
+protection nobody needs. Accepting a risk is the user's decision.
+
 ## Changes in an existing codebase
 - Today: how the affected area works, with `file:line`.
 - Follow the closest existing example; departing from it is a decision for the user.

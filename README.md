@@ -13,7 +13,8 @@ request → classify → research → questions (options, no decisions) → you 
 - **Stack skills** (.NET, React, Android, Node) load only when the code needs them.
 - **TDD**: test → red → implement → green; 3-8 tests per slice, only where they earn it.
 - **QA on the running app**, any stack: starts the service or frontend, tests the acceptance criteria and
-  leaves E2E tests in the project's own harness. High-risk changes get an independent QA agent.
+  leaves E2E tests in the project's own harness. How to run and try each project is kept in its own `verify` skill, so
+  the next task does not work it out again. High-risk changes get an independent QA agent.
 - **Per-phase acceptance criteria** (`rules/reference/transitions.md`): a phase closes only with evidence
   seen in the session. Reports are printed at the two gates, at closure and on a ✘, not at every phase.
 - **Two human gates**: plan approval and final validation before the review request.

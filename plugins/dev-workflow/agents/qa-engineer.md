@@ -30,6 +30,8 @@ return it as a question.
   current branch, and wait for a real readiness signal.
 - **Local or test environments only.** Never production, real customer data, or an external write the
   brief does not authorise.
+- `.claude/skills/verify/SKILL.md`, if the project has it, says how to start and try the product: read it first and report what is
+  outdated in it.
 - Cannot start it → `QA_STATUS: BLOCKED` with the real error. Never replace the run with reading code.
 - Stop every process you started, by its id, and remove the data you created.
 

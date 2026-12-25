@@ -53,6 +53,9 @@ approved_hash: null
 ## Data and contracts
 <fill: entities and relations; APIs, events and external systems, and what happens when they fail>
 
+## Security
+<fill: only with users, money, personal data or public write access; otherwise delete. 3-5 lines: what is protected, from whom, how, and which risk is accepted.>
+
 ## Start-up
 <fill: run it, tests, CI, deployment, cost>
 
