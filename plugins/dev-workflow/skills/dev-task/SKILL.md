@@ -60,7 +60,10 @@ re-evaluating rewrites `verdict*`. A later `/dev-task <id>` without the flag rec
    start the app, or why it does not apply) · Documentation · Files ·
    Risks / Preconditions · Out of Scope. Record the user's answers verbatim. Name exact files and
    signatures, never method bodies. Under 150 lines; up to 300 for several areas or no precedent. Beyond
-   that it is two tasks. Save it as `<id>.plan.md` next to the checkpoint, with its fingerprint. It must be
+   that it is two tasks. What the plan says about an external service or tool (limits, defaults, what it does on
+   its own, cost) is checked in its docs or by trying it; otherwise it goes under Risks as "not verified".
+   Material the user still owes (files, keys, a confirmation) names the step it blocks: usually the
+   release, not the merge. Save it as `<id>.plan.md` next to the checkpoint, with its fingerprint. It must be
    enough for a clean session to implement. End it with one line, `Implementation: <who> because <why>`:
    - **Here, on the current model**: the default. Short work, or delicate work such as concurrency,
      migrations, unusual integrations or code with no precedent.
@@ -121,6 +124,8 @@ operations. Check their numbers yourself.
   or an assertion on a stub the test itself set up. Parameterise instead of repeating.
 - **`TDD_EXCEPTION`**, with one line of why: docs, generated code, visual-only changes, config with no
   harness, or disproportionate test infrastructure.
+- **Missing material never leaves the main branch red**: a known failure hides the next one. Put that check
+  where it blocks, such as the deploy job, and keep the suite green. Prove that it blocks.
 - **No surplus code**: no parameter, wrapper, interface or option without a caller, no helper that
   already exists (grep first), no handling for cases that cannot happen here.
 
@@ -196,6 +201,8 @@ Risks / Preconditions / Not verified: …
 - Fix CRITICAL and IMPORTANT findings yourself, with a regression test when useful. Each finding ends
   fixed, deferred or rejected with a reason. Re-review only the fix diff, only after a blocking
   finding, at most twice; then show the user what is still open.
+- **Changes after the review**, including what the user asks for at gate #2: if they touch what the first rule
+  of this section covers, the reviewer reads only that diff before the merge. This is not one of the two re-reviews.
 - If a review fix changes behaviour, run the affected E2E tests and scenarios again.
 
 ## 21. Acceptance criteria and trace

@@ -22,6 +22,12 @@ Existing product: no new directions. Use its components and tokens; new ones onl
 - Look at it yourself in the browser before showing it: the last section of design-craft.
 - It is there to decide, not to ship: its code is not the project's start.
 
+**Check the texts** before approval when outsiders will read them (a portfolio, a landing page, a shop):
+- Every claim is true today: dates, figures, what a product already does. Check it against the CV, the code or the
+  source; what only the user knows goes to them as one list. What is not built yet says so.
+- Read it once as each kind of visitor: what convinces them, what they would doubt, what they would not
+  understand. Show the user the weak points with the prototype, not after building it.
+
 Publish it as a private page only if the user asks. At work it may show internal data, so it stays local by default.
 
 Iterate with the user until it convinces them; this is the step worth the time. Then write down

@@ -74,7 +74,7 @@ table, let the user choose, then write the detail: repos, pieces, folder tree, d
 
 Only with an interface. Read [reference/design.md](reference/design.md). In a new project it runs together with the
 architecture, because each limits the other: references, 2-3 directions on the same screen, choice,
-prototype of the main journey. In an existing product, start from its current design system.
+prototype of the main journey, and its texts checked if outsiders will read them. In an existing product, start from its current design system.
 
 ## 4. Approval
 
