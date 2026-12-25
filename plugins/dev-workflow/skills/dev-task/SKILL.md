@@ -80,7 +80,7 @@ re-evaluating rewrites `verdict*`. A later `/dev-task <id>` without the flag rec
    mid-session: it discards the prompt cache.
 7. **Branch, implement, QA, document** (§9), then **review** (§15) and **gate #2** (§14).
 8. **Review request.** Read `release-and-review.md` §12 and §16, bump the version if it is manual, verify
-   quickly, push and create it yourself. Then close the checkpoint.
+   quickly, push and create it yourself. Then write the lessons (below §21) and close the checkpoint.
 
 ### Optional: `/goal` between the gates
 
@@ -245,6 +245,31 @@ Attempts: QA ✘ <what failed>; GREEN ✘ …   ← failures already solved, by 
 Review: commands and shas only
 Next: …
 ```
+
+### Lessons, at closure
+
+Before the closure block, look back at this development and keep **0 to 3 lessons**. Each one starts from a
+fact, never from an opinion about your own work: the user corrected you or changed something already built, the
+reviewer or QA found it, or work was done twice. None is a normal result; do not fill the quota.
+
+| The lesson is | It goes to |
+|---|---|
+| A project fact or technical trap | Project memory (global §17) or the `verify` recipe, now |
+| A preference of the user | One question at the end: save it, and for this project or for all? All → their own `~/.claude/CLAUDE.md`, outside the dev-workflow block |
+| A failure of the workflow | Only the trace. Never change a rule, skill or hook because of one case |
+
+Add one line per workflow failure to the closure block, or `Lesson: none`. It says what happened and what would
+have caught it earlier, with no secrets or personal data:
+
+```
+Lesson: late-decision · four code style choices changed after coding · show them at gate #1
+```
+
+Causes: `late-decision` · `wrong-assumption` · `weak-test` · `missed-check` · `rework` · `environment` · `other`.
+Subagents write none: what they found enters here.
+
+Then run `python "<this skill's directory>/../agent-retro/scripts/trace_metrics.py" --due`. If it prints `due`,
+end the closure message by offering `/agent-retro`; never start it yourself.
 
 ## Blueprint tasks
 

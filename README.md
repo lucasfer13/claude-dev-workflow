@@ -74,7 +74,7 @@ Re-run it after every plugin update. Requires Python 3 on `PATH` (for the guard 
 | `skills/*-craft` | design and implementation rules per stack: `dotnet`, `react`, `android`, `node` |
 | `skills/dev-resume` | resumes a development from its checkpoint, reconciled against git |
 | `skills/pr-review` | quick read-only review of someone else's PR/MR or branch: quality, AI slop, edge cases (`--deep` for opus) |
-| `skills/agent-retro` | monthly retro over the traces: metrics per phase and at most 3 change proposals the user approves |
+| `skills/agent-retro` | retro over the traces, offered every 5 closed developments: lessons noted at each closure, metrics per phase and at most 3 change proposals the user approves |
 | `skills/install-rules` | installs / updates the rules |
 | `hooks/` | the guard |
 | `rules/` | short always-on `CLAUDE.md` rules, reference docs, trace renderer |
