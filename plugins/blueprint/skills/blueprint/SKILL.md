@@ -38,13 +38,15 @@ that leads, confirmed with the user):
 - `TASKS.md` — after the approval. [template](templates/TASKS.md)
 
 The files hold the state: to resume, read them and continue at the first thing missing. Write a file
-when its content is decided, not before. Drop template sections that do not apply. Commit only when
-the user asks.
+when its content is decided, not before. Drop template sections that do not apply.
+
+New project: `git init` when the first file is written, and commit locally at the approval and at each new delivery, so
+the plan has history. No remote without a yes. In an existing repo, commit only when the user asks.
 
 ## Asking
 
 - Ask only when the answer changes the architecture, the design or the scope. Up to 4 questions at a
-  time, as options with pros and cons.
+  time with `AskUserQuestion`, as options with pros and cons; plain text only for open brainstorming.
 - What follows from an earlier answer, the spec or the code is not a question. List it as
   **"I take for granted"** so the user corrects it at a glance.
 - What only affects one task is not asked now: it goes to that task's `Decide in the task`.
@@ -65,8 +67,8 @@ one case for parallel `Explore` agents.
 
 ## 2. Architecture
 
-Read [reference/architecture.md](reference/architecture.md). Present 2-3 complete proposals, let the
-user choose, then write the detail: repos, pieces, folder tree, data and contracts, start-up.
+Read [reference/architecture.md](reference/architecture.md). Present 2-3 complete proposals with the basics
+table, let the user choose, then write the detail: repos, pieces, folder tree, data and contracts, start-up.
 
 ## 3. Design
 
@@ -77,10 +79,12 @@ prototype of the main journey. In an existing product, start from its current de
 ## 4. Approval
 
 1. Run the lint: `python <this skill>/scripts/blueprint_lint.py <folder>`.
-2. *Change* path, or on request: one pass of the `blueprint-reviewer` agent. Fix blockers; the rest go to
-   `Learned` or to the task they affect. A second pass only if a fix changed a decision.
-3. Show in one message: what will be built, the chosen architecture and why, repos to create, the
-   prototype, risks, what is still open. **Stop and ask for approval.**
+2. One pass of the `blueprint-reviewer` agent when any of these holds: *change* path, more than one service,
+   money, permissions, personal data, or the user asks. Otherwise say it was skipped and why. Fix blockers and ask the user
+   what they must decide; the rest go to `Learned` or to the task they affect. A second pass only if a fix changed a decision.
+3. With nothing left to ask and the files final, show in one message: what will be built, the chosen architecture and why, repos to create, the
+   prototype, risks, what is left to the tasks. **Stop and ask for approval, alone**: never
+   together with another question, nor "with whatever you answer here". If the user adds something, settle it, then ask again.
 4. On a clear yes: the same command with `--approve`. "Yes, but change X" is not a yes.
 
 After it, notes go under `Learned` freely. Changing a decision means `status: draft`, the edit, and a
@@ -90,6 +94,7 @@ new approval of that change only.
 
 - **Skeleton first** for anything new: repo, build, one test, CI, deployment and the thinnest piece of the
   main journey working from end to end. It proves the architecture before anything is built on it.
+  **One technical unknown per task**: if two technologies are new to the project or the user, the second waits for the next task.
   Creating remote repos, domains or paid services needs its own yes.
 - **Deliveries**: each one leaves something the user can open and use. Slice through every layer, never
   "all the database, then all the screens".
@@ -97,7 +102,8 @@ new approval of that change only.
   all of them, to estimate or share out.
 - A task says what and when it is finished, not how. How is planned in its own `/dev-task`, against
   the code as it is then. Copy into `Context` the decisions it needs, so it stands on its own.
-- Usually 2-6 tasks per delivery. A single task holding several unrelated results gets split.
+- 2-6 tasks per delivery, and **at most 5 in the first**. More means the delivery is too big: cut what the user sees first, not
+  quality. Something publishable on its own, such as the web without the demo, is its own delivery. A single task holding several unrelated results gets split.
 
 Close with: the first task, and the advice to run `/dev-task T-1` in a new session.
 To put tasks on GitHub, only if asked: [reference/publish.md](reference/publish.md).

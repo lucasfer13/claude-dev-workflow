@@ -38,6 +38,11 @@ approved_hash: null
 ## Pieces
 <fill: modules or services, what each does, how they talk. A diagram if it helps. Each extra service says why it exists.>
 
+## Basics
+| Topic | Chosen | Why |
+|---|---|---|
+| <fill: data, API, errors, access, messages, operation, tests: only those that apply> | | |
+
 ## Folders
 ```
 <fill: real tree, one line per folder>

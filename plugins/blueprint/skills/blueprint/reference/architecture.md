@@ -13,6 +13,20 @@ What decides, in this order:
 
 Check current versions, support dates and hosting prices in official docs; do not write them from memory.
 
+## The basics
+Part of the proposals, so the user never has to remind you. One line each, as **"I take for granted"**, with the choice and
+why. Skip what the project does not have; turn into a question only what has a real alternative.
+
+- **Data**: which database for which data, access library, migrations, cache.
+- **API**: style, documentation, versioning, mapping between domain and contract.
+- **Errors**: format, languages, validation, retries and timeouts.
+- **Access**: every public entrance, who gets in and how, service to service, secrets.
+- **Messages**: who confirms, repeats, order, what is lost if a piece goes down.
+- **Operation**: logs, traces, health checks, minimum machine.
+- **Tests**: levels, and what blocks a merge.
+
+Name also the well-known options left out and when they would be worth it.
+
 ## One piece or several
 Start with one deployable, split inside into modules. An extra service must name its reason: it scales
 differently, another team releases it, it needs another runtime, or its failure must stay isolated.

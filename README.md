@@ -100,7 +100,7 @@ with two paths:
 - **Few questions**: only those that change architecture, design or scope. The rest is listed as taken for granted.
 - **Files** in `docs/blueprint/<name>/`: `BLUEPRINT.md`, `DESIGN.md`, `prototype/`, `TASKS.md`. A small lint checks them
   and a hook keeps approved content from changing unnoticed.
-- One independent review before approving a large change, or on request.
+- One independent review before the approval of a large change, or of anything with several services, money, permissions or personal data.
 
 ```
 /plugin install blueprint@lucasfer13
