@@ -21,6 +21,26 @@ explicitly when you do.
 - Input validation is not the same thing as business rules; do not collapse them.
 - Prefer the simplest design that is coherent with the project.
 
+## Defaults for a new repo
+
+They apply only where the repo has no convention yet: an existing one wins. Show them in the plan, so
+the user can change them before any code exists.
+
+- **Clean Architecture → controllers**, one per resource. **Vertical slices → Minimal APIs**, one file per use case.
+- **Folders by service**: `src/Services/<Service>/<Service>.<Layer>`, or a single project when the service has no
+  business rules; `src/Shared/` for the little that services share; `tests/` and `tools/` at the root.
+- **One folder per command or query** in Application, with the command, its validator and its handler.
+
+With Clean Architecture and a mediator, also:
+
+- **FluentValidation in Application**, run by the mediator's pipeline or middleware, never by hand in each
+  controller. Domain has no libraries.
+- **Handlers return `Result<T>`** for expected failures: a small own type with a stable error code, no
+  exceptions. One shared place turns errors into `ProblemDetails` for every REST API; the global exception
+  handler covers the unexpected and invalid commands.
+
+A small service without layers or mediator needs none of these last two.
+
 ## Decisions to check
 
 Settled by the repo → follow it. Open → the user decides: endpoint shape and HTTP semantics, request

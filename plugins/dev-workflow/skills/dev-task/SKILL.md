@@ -55,6 +55,9 @@ re-evaluating rewrites `verdict*`. A later `/dev-task <id>` without the flag rec
    `file:line` context. Nothing pre-selected; a one-line hint is fine. List the conventions you follow
    without asking. An answer that rejects the premise means reframing the question, not forcing an
    option. Never re-ask a settled one.
+   **No precedent in the repo** (new repo, first API, first screen) → the shape of the code is open too: go
+   through the stack skill's "Decisions to check". What its defaults or the user's memory settle is shown in
+   the plan; the rest is a question.
 5. **Plan.** Sections that apply: Goal · Current behavior · Proposed solution · API contract ·
    Persistence · Validation / Business Rules · Error Handling · Tests · QA (acceptance criteria and how to
    start the app, or why it does not apply) · Documentation · Files ·
@@ -69,7 +72,9 @@ re-evaluating rewrites `verdict*`. A later `/dev-task <id>` without the flag rec
      migrations, unusual integrations or code with no precedent.
    - **New session on Sonnet**: long, mechanical work with a clear analogue in the repo.
    - **Parallel implementers**: independent slices or repos (below).
-6. **Gate #1** (global §7). Show the plan and stop: "¿Apruebas este plan para empezar el desarrollo?" The
+6. **Gate #1** (global §7). Show the plan and stop: "¿Apruebas este plan para empezar el desarrollo?" With no
+   precedent, the message itself, not only the file, has a short "How the code will look": folder tree, entry
+   point style, what a use case returns, where validation goes, with real file names. The
    user can change the `Implementation` line when approving. For a new session, write the checkpoint and
    stop with the two steps: `claude --model sonnet`, then "continúa con la PROJ-123". Never switch model
    mid-session: it discards the prompt cache.
@@ -171,6 +176,9 @@ storage or architecture change, noticeably more scope, or an open choice that ne
 settles. Say what the plan assumed and what the code requires, give options, update the plan and go
 through gate #1 again.
 
+A smaller difference in behaviour, even a clear improvement, does not stop the work: correct the plan and
+name it at gate #2 under `Differences from the plan`.
+
 ## 14. Gate #2 report
 
 Real data only, then stop: "¿Validas el desarrollo y quieres que prepare/publique la PR?"
@@ -179,14 +187,18 @@ Real data only, then stop: "¿Validas el desarrollo y quieres que prepare/publiq
 Development ready
 Work item · Branch → Target
 Changes: …
+Differences from the plan: … or none
 TDD: RED … / GREEN …
-Validation: build · tests (total vs baseline) · format
+Validation: build · tests (total vs baseline) · format · CI
 Documentation: …
 Review: open findings, or none
 QA: scenarios passed / total · E2E tests added · not tested, or why it did not apply
 Look here: 2-4 file:line anchors, riskiest or unreviewed first
 Risks / Preconditions / Not verified: …
 ```
+
+**A CI that has never run is not evidence.** When this change creates or edits it, make it run on pushes to the
+working branch and see it finish before this report. If it cannot run yet, say so under `Not verified`.
 
 ## 15. Independent review
 
@@ -203,6 +215,9 @@ Risks / Preconditions / Not verified: …
   finding, at most twice; then show the user what is still open.
 - **Changes after the review**, including what the user asks for at gate #2: if they touch what the first rule
   of this section covers, the reviewer reads only that diff before the merge. This is not one of the two re-reviews.
+  **Batch them**: while the user still has doubts or changes, answer and implement, but do not launch a review
+  per change. Ask whether anything else is coming, then send one review with the whole diff. Same if doubts
+  arrive before the first review.
 - If a review fix changes behaviour, run the affected E2E tests and scenarios again.
 
 ## 21. Acceptance criteria and trace
@@ -244,6 +259,9 @@ Next: …
 - `Acceptance` lines join the criteria of QA and gate #2. A `Security` section goes into the reviewer's brief.
 - Set `Status` to `doing` on start and `done` when its review request is merged, or when the user
   accepts it if there is none. What contradicted the blueprint goes as one line under its `Learned`.
+- The user approved something that changes the blueprint's body, such as its folders → edit it with
+  `status: draft`, show that change and ask for its approval at gate #2, then run the blueprint lint with
+  `--approve`. Never leave it `approved` with a hash that no longer matches.
 - Last task of the delivery → suggest `/blueprint` to prepare the next one.
 - Older blueprints keep tasks (`T-03.2.1`) in `BACKLOG.md`: the context pack is the requirement and progress
   goes to `PROGRESS.md`.

@@ -18,7 +18,8 @@ Part of the proposals, so the user never has to remind you. One line each, as **
 why. Skip what the project does not have; turn into a question only what has a real alternative.
 
 - **Data**: which database for which data, access library, migrations, cache.
-- **API**: style, documentation, versioning, mapping between domain and contract.
+- **API**: style (controllers or Minimal APIs, for example), documentation, versioning, mapping between domain and contract.
+- **Shape of the code**: what a use case returns, where validation goes, which libraries the inner layers may use.
 - **Errors**: format, languages, validation, retries and timeouts.
 - **Access**: every public entrance, who gets in and how, service to service, secrets.
 - **Messages**: who confirms, repeats, order, what is lost if a piece goes down.
@@ -43,7 +44,8 @@ which folder may use which. Rules:
 - The framework's own conventions win over any scheme.
 - Only folders the first deliveries need. No empty layers "for later".
 - Tests mirror the source.
-- Name where the first feature goes, file by file: if that is awkward, the tree is wrong.
+- Name where the first feature goes, file by file: if that is awkward, the tree is wrong. A name that implies a
+  choice, such as `StartSessionEndpoint.cs`, is a choice: list it in the basics.
 
 If the `dev-workflow` plugin is installed, its `<stack>-craft` skill has the rules of each stack.
 
