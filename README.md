@@ -19,7 +19,7 @@ request → classify → research → questions (options, no decisions) → you 
   seen in the session. Reports are printed at the two gates, at closure and on a ✘, not at every phase.
 - **Two human gates**: plan approval and final validation before the review request.
 - **Checkpoints** in `~/.claude/dev-state/` so any session can resume a development (`/dev-resume`), plus
-  an append-only trace rendered to a private page at the gates.
+  an append-only trace, rendered to a private page only when you ask.
 - **Guard hook** (PreToolUse) enforcing what text rules keep missing: no force-push / `reset --hard` /
   rebase of pushed history, no attribution trailers, no work-item ids or comment bloat (> ¼) in commits,
   review-request title and sections, filler openers and over-long sections, ASCII-only tracker writes, forbidden models, no repo edits before
