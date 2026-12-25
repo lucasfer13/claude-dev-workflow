@@ -19,7 +19,7 @@ REVIEWED · READY · REVISION · MR · COMPLETED`; cross-cutting: `ROOT CAUSE ·
 - Pre-flight: target-branch `git log` and work-item status show the work is not already done
 - Repo, stack and development branch identified, each with its source
 - Earlier handoff / checkpoint reconciled with git, if any
-- Trace file created (§19); the artifact is first published at gate #1
+- Trace file created (§19)
 
 Summary: class and why · ticket subject/status/assignee · target branch + last commit · workflow and agents · contradictions found.
 Review: `git log --oneline -5 origin/<dev>` · the ticket.
@@ -47,7 +47,8 @@ Review: plan §3 against your answers · plan tests: does any existing assertion
 
 ## 4 · PLAN → APPROVED · gate #1 · human gate
 - Explicit approval of this plan version (§7); "sí, pero…" → back to 3
-- Block printed before asking; trace artifact published (first time) and its URL in `trace_artifact_url`
+- Block printed before asking, and appended to the trace
+- Implementation in a new session → the plan names its traps and the files to read first
 - `plan_fingerprint` stored in the checkpoint
 
 Summary: goal, behaviour change, out of scope · task count, planned tests, expected suite total · risks.
@@ -135,10 +136,9 @@ Review: rejected and deferred findings · `git show <fix-sha>`.
 - Anything unverified marked as such (e.g. a live write against an external environment)
 - Live-environment changes and deployment preconditions listed
 - A shared library/package changed → consumers listed and a local pack verified
-- Trace artifact republished, so the page you review is current
 
 Summary: development report (§14) · phases closed since gate #1 · pending and unverified.
-Review: the trace page · `git diff <dev>...HEAD`.
+Review: `git diff <dev>...HEAD`.
 
 ## 12 · MR APPROVED → REVISION · auto
 - Target refreshed immediately before
@@ -164,13 +164,13 @@ Summary: URL, branches, commit count, assignee · body corrections before publis
 Review: the review request · the tracker note.
 
 ## 14 · MR → COMPLETED · auto
-- Checkpoint `status: completed`; trace artifact republished
+- Checkpoint `status: completed`; lessons written in the trace (`dev-task` skill)
 - Pipeline result recorded (or still pending, with who follows it)
 - Follow-ups with a destination: proposed ticket or note
 - Memory updated only with durable knowledge
 
 Summary: out-of-scope leftovers · natural next ticket.
-Review: the trace page.
+Review: the trace file.
 
 ## Cross-cutting
 **SYMPTOM → ROOT CAUSE** — symptom reproduced, or why it can't be · hypothesis confirmed by evidence · ≤3 hypotheses without new evidence · regression test fails for that cause. Summary: symptom → evidence → cause, one line each; discarded hypotheses.
@@ -179,4 +179,4 @@ Review: the trace page.
 
 **TRIVIAL → DONE** — change = micro plan · targeted build/tests with numbers · greps clean (**H**) · committed and pushed. Summary: files, sha, totals.
 
-**RESUME → RESUMED** — checkpoint read whole · git reconciled: branch, HEAD descendant, no material drift · earlier approvals still valid (same fingerprint) · trace artifact read before republishing. Summary: last transition, current phase, next action, what reconciliation changed.
+**RESUME → RESUMED** — checkpoint read whole · git reconciled: branch, HEAD descendant, no material drift · earlier approvals still valid (same fingerprint). Summary: last transition, current phase, next action, what reconciliation changed.

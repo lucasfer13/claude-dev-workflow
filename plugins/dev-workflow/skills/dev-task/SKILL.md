@@ -50,7 +50,10 @@ re-evaluating rewrites `verdict*`. A later `/dev-task <id>` without the flag rec
 2. **Load the stack skill** for what the code really uses: `dev-workflow:dotnet-craft`, `react-craft`,
    `android-craft` or `node-craft`. Only the relevant ones; none for another stack.
 3. **Research.** Find the seam, the closest analogue, the affected tests and the folder layout. Stop
-   when you can name the choices and the files. Never repeat a search.
+   when you can name the choices and the files. Never repeat a search. Everything read here stays in the
+   context until the end, so **read only what the task touches**: first the file list and `grep`, then whole
+   files only on the path of the change and its closest analogue. The rest of the repo by signature or excerpt,
+   and long command output or library source filtered to the lines that answer the question.
 4. **Questions.** Ask with `AskUserQuestion`: each open choice as options with pros and cons, and
    `file:line` context. Nothing pre-selected; a one-line hint is fine. List the conventions you follow
    without asking. An answer that rejects the premise means reframing the question, not forcing an
@@ -67,17 +70,21 @@ re-evaluating rewrites `verdict*`. A later `/dev-task <id>` without the flag rec
    its own, cost) is checked in its docs or by trying it; otherwise it goes under Risks as "not verified".
    Material the user still owes (files, keys, a confirmation) names the step it blocks: usually the
    release, not the merge. Save it as `<id>.plan.md` next to the checkpoint, with its fingerprint. It must be
-   enough for a clean session to implement. End it with one line, `Implementation: <who> because <why>`:
-   - **Here, on the current model**: the default. Short work, or delicate work such as concurrency,
-     migrations, unusual integrations or code with no precedent.
+   enough for a clean session to implement: the traps found in the research go in it, and `Files` marks the
+   ones to **read first**, 15 at most. End it with one line, `Implementation: <who> because <why>`:
+   - **New session, same model**: the default for COMPLEX, and for any task whose research was long. The plan
+     keeps the conclusions, and the code starts with a clean context.
+   - **Here**: STANDARD work after a short research.
    - **New session on Sonnet**: long, mechanical work with a clear analogue in the repo.
    - **Parallel implementers**: independent slices or repos (below).
 6. **Gate #1** (global §7). Show the plan and stop: "¿Apruebas este plan para empezar el desarrollo?" With no
    precedent, the message itself, not only the file, has a short "How the code will look": folder tree, entry
    point style, what a use case returns, where validation goes, with real file names. The
-   user can change the `Implementation` line when approving. For a new session, write the checkpoint and
-   stop with the two steps: `claude --model sonnet`, then "continúa con la PROJ-123". Never switch model
-   mid-session: it discards the prompt cache.
+   user can change the `Implementation` line when approving. For a new session, say so before the question.
+   After the yes, add to the plan or checkpoint what the user clarified in the conversation, record the
+   approval with `status: active` and one concrete `Next Action`, and stop with the two steps: `/clear` (or
+   `claude --model sonnet`), then "continúa con la PROJ-123". "Sigue aquí" → carry on in this session. Never
+   switch model mid-session: it discards the prompt cache.
 7. **Branch, implement, QA, document** (§9), then **review** (§15) and **gate #2** (§14).
 8. **Review request.** Read `release-and-review.md` §12 and §16, bump the version if it is manual, verify
    quickly, push and create it yourself. Then write the lessons (below §21) and close the checkpoint.
@@ -231,8 +238,8 @@ one line in the checkpoint's `## Transitions` per phase, no printed block. On ap
 only the header `## <time> · PLAN → APPROVED` to the trace: it dates gate #1 for `/agent-retro`.
 
 At a report point, print one block covering every phase since the previous one, append it to
-`<id>.trace.md` under `## <YYYY-MM-DD HH:mm> · FROM → TO`, and republish the trace page
-(`checkpoint-schema.md` §9):
+`<id>.trace.md` under `## <YYYY-MM-DD HH:mm> · FROM → TO`. Publish the trace as a page
+(`checkpoint-schema.md` §9) only when the user asks for it:
 
 ```
 ▶ APPROVED → READY · PROJ-123

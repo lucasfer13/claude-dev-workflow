@@ -429,7 +429,8 @@ phase rail reads them, together with the `Phases` line). Criteria marks: `✔ �
 written in the user's language — the render script accepts either the English keywords above or their
 Spanish equivalents (`Fases · Agente · Hecho · Criterios · Intentos · Para revisar · Siguiente`).
 
-**Publish** after appending each block:
+**Publish it as a page only when the user asks**: preparing it costs a lot of context, and the file is enough for
+resuming and for `/agent-retro`.
 
 ```bash
 python ~/.claude/dev-workflow/scripts/render.py <dev-state>/<repo-key>/<id>.trace.md <scratchpad>/trace-<id>/index.html
@@ -438,6 +439,5 @@ python ~/.claude/dev-workflow/scripts/render.py <dev-state>/<repo-key>/<id>.trac
 Then Artifact publish of that `index.html`: first time with `icon: "timeline"` and a one-line
 description, storing the returned URL in `trace_artifact_url`; afterwards with `url:
 <trace_artifact_url>`. A session that did not publish it reads it once (`action: "read"`) first. The page
-is private; never share it without the user asking. A failed publish is noted and retried at the next
-publish point — it never blocks the phase.
+is private; never share it without the user asking. A failed publish never blocks the phase.
 
