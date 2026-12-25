@@ -95,7 +95,9 @@ with two paths:
 
 - **Architecture** compares complete proposals (stack, services, repos, hosting) and ends in the real
   folder tree. An extra service has to justify itself.
-- **Design** compares visual directions on the same screen before prototyping the main journey.
+- **Design** compares visual directions on the same screen before prototyping the main journey, with a short craft guide
+  (lettering, composition, motion, final check) distilled from [Impeccable](https://github.com/pbakaus/impeccable) and
+  [Emil Kowalski's skills](https://github.com/emilkowalski/skills).
 - **Tasks** are detailed one delivery at a time and say what, not how; `/dev-task T-1` plans the how.
 - **Few questions**: only those that change architecture, design or scope. The rest is listed as taken for granted.
 - **Files** in `docs/blueprint/<name>/`: `BLUEPRINT.md`, `DESIGN.md`, `prototype/`, `TASKS.md`. A small lint checks them
