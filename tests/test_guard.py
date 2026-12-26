@@ -77,6 +77,17 @@ words = lambda n: " ".join(["word"] * n)
 t("pr section over word limit", "deny", B, {"command": f"gh pr create --title 'PROJ-7 - Fix' --body '## Summary\n{words(201)}\n## QA\nq\n## Tests\nt'"})
 t("pr sections at word limit", "pass", B, {"command": f"gh pr create --title 'PROJ-7 - Fix' --body '## Summary\n{words(200)}\n## QA\n{words(200)}\n## Tests\nt'"})
 t("pr banned opener", "deny", B, {"command": "gh pr create --title 'PROJ-7 - Fix' --body '## Summary\nThis PR introduces totals.\n## QA\nq\n## Tests\nt'"})
+body = pathlib.Path(tempfile.gettempdir()) / f"guard-{os.getpid()}.pr.md"
+for n, want, code in ((200, "pass", "Summary: 200/200 words"), (201, "deny", "has 201 words")):
+    body.write_text(f"## Summary\n{words(n)}\n## QA\nq\n## Tests\nt", encoding="utf-8")
+    t(f"pr body file with {n} words", want, B, {"command": f"gh pr create --title 'PROJ-7 - Fix' --body-file '{body.as_posix()}'"})
+    if os.name == "nt":
+        t(f"pr body file in Git Bash /tmp, {n} words", want, B, {"command": f"gh pr create --title 'PROJ-7 - Fix' --body-file /tmp/{body.name}"})
+    out = subprocess.run([sys.executable, str(GUARD), "--check-body", str(body)], capture_output=True, text=True, encoding="utf-8", env=env).stdout
+    fails += code not in out
+    print("ok   " if code in out else "FAIL ", f"--check-body with {n} words")
+body.unlink()
+t("pr body file in a variable", "deny", B, {"command": "gh pr create --title 'PROJ-7 - Fix' --body-file $BODY"})
 t("forbidden model", "deny", "Agent", {"prompt": "x", "description": "x", "model": "expensive-model"})
 t("allowed model", "pass", "Agent", {"prompt": "x", "description": "x", "model": "sonnet"})
 

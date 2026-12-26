@@ -12,6 +12,7 @@ import re
 import shlex
 import subprocess
 import sys
+import tempfile
 
 CLAUDE = pathlib.Path.home() / ".claude"
 DEV_STATE = CLAUDE / "dev-state"
@@ -19,6 +20,7 @@ CODE_EXT = {".cs", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".kt", ".kts", ".java",
 HASH_COMMENT_EXT = {".py"}
 GENERATED = re.compile(r"\.Designer\.cs$|\.g\.cs$|\.g\.i\.cs$|ModelSnapshot\.cs$|\.min\.js$|/Migrations/|/obj/|/bin/|/dist/")
 ATTRIBUTION = re.compile(r"co-authored-by|generated with \[?claude code", re.I)
+WORD = re.compile(r"\S*\w\S*")
 DEFAULT_BANNED = ["This PR introduces", "In this PR", "This pull request"]
 
 
@@ -75,6 +77,8 @@ def git(repo, *args):
 
 
 def winpath(p):
+    if os.name == "nt" and p.startswith("/tmp/"):
+        return os.path.join(tempfile.gettempdir(), p[5:])
     m = re.match(r"^/([a-zA-Z])(/.*)?$", p)
     return f"{m[1].upper()}:{m[2] or '/'}" if m and os.name == "nt" else os.path.expanduser(p)
 
@@ -122,7 +126,7 @@ def check_review_request(title, body, creating):
     if CFG["attribution"] and (ATTRIBUTION.search(body) or "\U0001F916" in body):
         decide("deny", "The body carries an attribution signature. Remove it (§8).")
     for head, text, prose in sections:
-        n = len(re.findall(r"\S*\w\S*", text))
+        n = len(WORD.findall(text))
         if n > CFG["max_words"]:
             decide("deny", f"Section '{head or '(before the first heading)'}' has {n} words, over max_section_words "
                            f"{CFG['max_words']} (§16): keep what the diff cannot tell.")
@@ -137,7 +141,8 @@ def read_file(path):
     try:
         return pathlib.Path(winpath(path)).read_text(encoding="utf-8")
     except Exception:
-        decide("deny", f"Cannot read body file: {path}")
+        decide("deny", f"Cannot read body file: {path}. Write it in an earlier command and pass its literal absolute "
+                       "path: this check runs before the shell, so variables are not expanded (§16).")
 
 
 def check_cli_review(argv):
@@ -439,7 +444,21 @@ def check_times(inp):
                            "Take the time from the clock (`date`), never invent it (§21).")
 
 
+def check_body(path):
+    """--check-body <file>: the review-request check before publishing. Prints the words per section."""
+    body = read_file(path)
+    for head, text, _ in body_sections(body):
+        if head or text.strip():
+            print(f"{head or '(before the first heading)'}: {len(WORD.findall(text))}/{CFG['max_words']} words")
+    check_review_request(None, body, creating=True)
+    print("OK")
+
+
 def main():
+    if sys.argv[1:2] == ["--check-body"] and len(sys.argv) == 3:
+        sys.stdout.reconfigure(encoding="utf-8")
+        check_body(sys.argv[2])
+        return
     try:
         payload = json.load(sys.stdin.buffer)
     except Exception:
