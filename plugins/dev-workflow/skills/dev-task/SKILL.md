@@ -50,29 +50,56 @@ re-evaluating rewrites `verdict*`. A later `/dev-task <id>` without the flag rec
 2. **Load the stack skill** for what the code really uses: `dev-workflow:dotnet-craft`, `react-craft`,
    `android-craft` or `node-craft`. Only the relevant ones; none for another stack.
 3. **Research.** Find the seam, the closest analogue, the affected tests and the folder layout. Stop
-   when you can name the choices and the files. Never repeat a search.
-4. **Questions.** Ask with `AskUserQuestion`: each open choice as options with pros and cons, and
+   when you can name the choices and the files. Never repeat a search. Everything read here stays in the
+   context until the end, so **read only what the task touches**: first the file list and `grep`, then whole
+   files only on the path of the change and its closest analogue. The rest of the repo by signature or excerpt,
+   and long command output or library source filtered to the lines that answer the question.
+4. **Explain, then ask.** Before the first question of a COMPLEX or blueprint task, orient the user in under 15
+   lines of plain words: which pieces it touches, what happens today and what will happen, one example with real
+   data, and each new concept in a sentence. No file names, no plan yet. With a blueprint guide, take it from there
+   and give the full path to open it. Each question still stands on its own: that text may be out of sight.
+   Ask with `AskUserQuestion`: each open choice as options with pros and cons, and
    `file:line` context. Nothing pre-selected; a one-line hint is fine. List the conventions you follow
    without asking. An answer that rejects the premise means reframing the question, not forcing an
    option. Never re-ask a settled one.
+   **No precedent in the repo** (new repo, first API, first screen) → the shape of the code is open too: go
+   through the stack skill's "Decisions to check". What its defaults or the user's memory settle is shown in
+   the plan; the rest is a question.
 5. **Plan.** Sections that apply: Goal · Current behavior · Proposed solution · API contract ·
    Persistence · Validation / Business Rules · Error Handling · Tests · QA (acceptance criteria and how to
    start the app, or why it does not apply) · Documentation · Files ·
    Risks / Preconditions · Out of Scope. Record the user's answers verbatim. Name exact files and
    signatures, never method bodies. Under 150 lines; up to 300 for several areas or no precedent. Beyond
-   that it is two tasks. Save it as `<id>.plan.md` next to the checkpoint, with its fingerprint. It must be
-   enough for a clean session to implement. End it with one line, `Implementation: <who> because <why>`:
-   - **Here, on the current model**: the default. Short work, or delicate work such as concurrency,
-     migrations, unusual integrations or code with no precedent.
+   that it is two tasks. What the plan says about an external service or tool (limits, defaults, what it does on
+   its own, cost) is checked in its docs or by trying it; otherwise it goes under Risks as "not verified".
+   Material the user still owes (files, keys, a confirmation) names the step it blocks: usually the
+   release, not the merge. Save it as `<id>.plan.md` next to the checkpoint, with its fingerprint. It must be
+   enough for a clean session to implement: the traps found in the research go in it, and `Files` marks the
+   ones to **read first**, 15 at most. End it with one line, `Implementation: <who> because <why>`:
+   - **New session, same model**: the default for COMPLEX, and for any task whose research was long. The plan
+     keeps the conclusions, and the code starts with a clean context.
+   - **Here**: STANDARD work after a short research.
    - **New session on Sonnet**: long, mechanical work with a clear analogue in the repo.
    - **Parallel implementers**: independent slices or repos (below).
-6. **Gate #1** (global §7). Show the plan and stop: "¿Apruebas este plan para empezar el desarrollo?" The
-   user can change the `Implementation` line when approving. For a new session, write the checkpoint and
-   stop with the two steps: `claude --model sonnet`, then "continúa con la PROJ-123". Never switch model
-   mid-session: it discards the prompt cache.
+6. **Gate #1** (global §7). Show the plan and stop: "¿Apruebas este plan para empezar el desarrollo?" With no
+   precedent, the message itself, not only the file, has a short "How the code will look": folder tree, entry
+   point style, what a use case returns, where validation goes, with real file names. End with the answers the user
+   can give, the recommended `Implementation` first, as text and not in a dialog, which could hide the plan:
+   - «apruebo»: approved, and the code goes in a new session (or here, whichever the plan recommends).
+   - «apruebo, sigue aquí» (or «en sesión nueva»): approved, with the other option.
+   - Anything else is a change: update the plan and ask again.
+
+   **Do not mention `/clear` before the yes**: a session cleared too early loses the approval and shows the plan twice.
+   After the yes, add to the plan or checkpoint what the user clarified in the conversation, record the
+   approval with `status: active` and one concrete `Next Action`, and only then, for a new session, stop with
+   the two steps: `/clear` (or `claude --model sonnet`), then "continúa con la PROJ-123". Never
+   switch model mid-session: it discards the prompt cache.
 7. **Branch, implement, QA, document** (§9), then **review** (§15) and **gate #2** (§14).
 8. **Review request.** Read `release-and-review.md` §12 and §16, bump the version if it is manual, verify
-   quickly, push and create it yourself. Then close the checkpoint.
+   quickly, push and create it yourself. Write the body to `<id>.pr.md` next to the checkpoint and check it before
+   publishing: `python "<this skill's directory>/../../hooks/guard.py" --check-body <file>` counts the words of each
+   section. Then publish in a separate command, with the literal absolute path: the guard reads the file before the
+   command runs, so it cannot resolve `$VAR` or a file written in that same command. Then write the lessons (below §21) and close the checkpoint.
 
 ### Optional: `/goal` between the gates
 
@@ -121,6 +148,8 @@ operations. Check their numbers yourself.
   or an assertion on a stub the test itself set up. Parameterise instead of repeating.
 - **`TDD_EXCEPTION`**, with one line of why: docs, generated code, visual-only changes, config with no
   harness, or disproportionate test infrastructure.
+- **Missing material never leaves the main branch red**: a known failure hides the next one. Put that check
+  where it blocks, such as the deploy job, and keep the suite green. Prove that it blocks.
 - **No surplus code**: no parameter, wrapper, interface or option without a caller, no helper that
   already exists (grep first), no handling for cases that cannot happen here.
 
@@ -128,12 +157,19 @@ operations. Check their numbers yourself.
 endpoint, a message, a job. Skip it, with the reason, for docs, config, internal refactors or a library
 with nothing to start.
 
+- **Start from the project's recipe**, `.claude/skills/verify/SKILL.md`, if it exists; it says how to run and
+  try this product. After QA, correct what was wrong or missing in it.
 - Start the affected service or frontend and exercise **every acceptance criterion of the approved plan**,
   plus the edge cases that can really happen and the closest existing flow. Judge against the criterion,
   not against what the code does, and show what you observed: response, screen, log, side effect.
 - Fix what fails here, with a regression test at the lowest level that catches it, then try it again.
 - **Leave E2E tests** for what you proved: normally 1-4, deterministic, in the project's own harness. No
   harness → propose one; a new dependency is the user's decision.
+- **No recipe yet** → write it from what you just ran, in the same branch, and list it in the plan's Files so
+  the user can say no (in a shared repo the team sees it). Under 60 lines, frontmatter `name: verify` and a
+  `description` of when to use it: start and stop commands and how to know it is ready · main journeys, step
+  by step, with the expected result · test data and accounts, never secrets · E2E command · known traps. Only
+  commands seen working. This task's own scenarios stay out unless they are a main journey.
 - Local or test environments only, never production. Stop the processes you started, remove your data.
 - **Delegate it to `qa-engineer`** instead (or the project's own QA agent) only for payments, permissions,
   possible data loss, flows across several services, or when the user asks. Brief: criteria, start command,
@@ -159,6 +195,9 @@ storage or architecture change, noticeably more scope, or an open choice that ne
 settles. Say what the plan assumed and what the code requires, give options, update the plan and go
 through gate #1 again.
 
+A smaller difference in behaviour, even a clear improvement, does not stop the work: correct the plan and
+name it at gate #2 under `Differences from the plan`.
+
 ## 14. Gate #2 report
 
 Real data only, then stop: "¿Validas el desarrollo y quieres que prepare/publique la PR?"
@@ -167,14 +206,18 @@ Real data only, then stop: "¿Validas el desarrollo y quieres que prepare/publiq
 Development ready
 Work item · Branch → Target
 Changes: …
+Differences from the plan: … or none
 TDD: RED … / GREEN …
-Validation: build · tests (total vs baseline) · format
+Validation: build · tests (total vs baseline) · format · CI
 Documentation: …
 Review: open findings, or none
 QA: scenarios passed / total · E2E tests added · not tested, or why it did not apply
 Look here: 2-4 file:line anchors, riskiest or unreviewed first
 Risks / Preconditions / Not verified: …
 ```
+
+**A CI that has never run is not evidence.** When this change creates or edits it, make it run on pushes to the
+working branch and see it finish before this report. If it cannot run yet, say so under `Not verified`.
 
 ## 15. Independent review
 
@@ -189,6 +232,11 @@ Risks / Preconditions / Not verified: …
 - Fix CRITICAL and IMPORTANT findings yourself, with a regression test when useful. Each finding ends
   fixed, deferred or rejected with a reason. Re-review only the fix diff, only after a blocking
   finding, at most twice; then show the user what is still open.
+- **Changes after the review**, including what the user asks for at gate #2: if they touch what the first rule
+  of this section covers, the reviewer reads only that diff before the merge. This is not one of the two re-reviews.
+  **Batch them**: while the user still has doubts or changes, answer and implement, but do not launch a review
+  per change. Ask whether anything else is coming, then send one review with the whole diff. Same if doubts
+  arrive before the first review.
 - If a review fix changes behaviour, run the affected E2E tests and scenarios again.
 
 ## 21. Acceptance criteria and trace
@@ -202,8 +250,8 @@ one line in the checkpoint's `## Transitions` per phase, no printed block. On ap
 only the header `## <time> · PLAN → APPROVED` to the trace: it dates gate #1 for `/agent-retro`.
 
 At a report point, print one block covering every phase since the previous one, append it to
-`<id>.trace.md` under `## <YYYY-MM-DD HH:mm> · FROM → TO`, and republish the trace page
-(`checkpoint-schema.md` §9):
+`<id>.trace.md` under `## <YYYY-MM-DD HH:mm> · FROM → TO`. Publish the trace as a page
+(`checkpoint-schema.md` §9) only when the user asks for it:
 
 ```
 ▶ APPROVED → READY · PROJ-123
@@ -217,16 +265,50 @@ Review: commands and shas only
 Next: …
 ```
 
+### Lessons, at closure
+
+Before the closure block, look back at this development and keep **0 to 3 lessons**. Each one starts from a
+fact, never from an opinion about your own work: the user corrected you or changed something already built, the
+reviewer or QA found it, or work was done twice. None is a normal result; do not fill the quota.
+
+| The lesson is | It goes to |
+|---|---|
+| A project fact or technical trap | Project memory (global §17) or the `verify` recipe, now |
+| A preference of the user | One question at the end: save it, and for this project or for all? All → their own `~/.claude/CLAUDE.md`, outside the dev-workflow block |
+| A failure of the workflow | Only the trace. Never change a rule, skill or hook because of one case |
+
+Add one line per workflow failure to the closure block, or `Lesson: none`. It says what happened and what would
+have caught it earlier, with no secrets or personal data:
+
+```
+Lesson: late-decision · four code style choices changed after coding · show them at gate #1
+```
+
+Causes: `late-decision` · `wrong-assumption` · `weak-test` · `missed-check` · `rework` · `environment` · `other`.
+Subagents write none: what they found enters here.
+
+Then run `python "<this skill's directory>/../agent-retro/scripts/trace_metrics.py" --due`. If it prints `due`,
+end the closure message by offering `/agent-retro`; never start it yourself.
+
 ## Blueprint tasks
 
-`$ARGUMENTS` is a blueprint task id (`T-03.2.1`) or the user names one → find it in
-`docs/blueprint/**/BACKLOG.md` (or `backlog/EP-xx.md`).
+`$ARGUMENTS` is a blueprint task id (`T-3`) or the user names one → find it in
+`docs/blueprint/*/TASKS.md`; several matches → ask which.
 
-- The **context pack is your brief**, as written: do not load the blueprint documents unless the pack
-  anchors one. Check `Ready when` first; an unchecked item → stop and say which.
-- An executor such as `react-implementer via /dev-task` names the stack, not an order to delegate.
-- `Done when` lines join the GREEN and gate #2 criteria, each with its evidence.
-- On start and on closing, write the task's row in the blueprint's `PROGRESS.md` (`in-progress` →
-  `done` with branch, review request link, `Done-when n/n`, date) and print `TASK → DONE`. Never edit
-  BACKLOG.md from a development.
-- The same applies when the pack names a project's own entry skill instead of this one.
+- The task is the requirement, not the plan. Research the code as it is now, ask what
+  `Decide in the task` leaves open, and get the plan approved at gate #1 as always.
+- Read `BLUEPRINT.md` and `DESIGN.md` only for what the task cites. Their decisions are taken: contradicting
+  one is a question for the user.
+- A dependency that is not `done` → say so before starting. An empty repo is normal for the skeleton task.
+- `Acceptance` lines join the criteria of QA and gate #2. A `Security` section goes into the reviewer's brief.
+- **`guide/` exists** → use it to explain the task (§6, step 4). At closure, with the status change, add the task to its
+  done list and correct what turned out different in the map, the journeys or the words; nothing else. Open it once to
+  see that it reports no broken reference. No guide and several pieces → offer it once, do not create it.
+- Set `Status` to `doing` on start and `done` when its review request is merged, or when the user
+  accepts it if there is none. What contradicted the blueprint goes as one line under its `Learned`.
+- The user approved something that changes the blueprint's body, such as its folders → edit it with
+  `status: draft`, show that change and ask for its approval at gate #2, then run the blueprint lint with
+  `--approve`. Never leave it `approved` with a hash that no longer matches.
+- Last task of the delivery → suggest `/blueprint` to prepare the next one.
+- Older blueprints keep tasks (`T-03.2.1`) in `BACKLOG.md`: the context pack is the requirement and progress
+  goes to `PROGRESS.md`.

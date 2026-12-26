@@ -1,6 +1,8 @@
 """Run: python tests/test_agent_retro.py — trace parsing and metrics of the agent-retro skill."""
+import os
 import pathlib
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "plugins" / "dev-workflow" / "skills" / "agent-retro" / "scripts"))
@@ -90,6 +92,52 @@ class CompactTraceTests(unittest.TestCase):
 
     def test_fix_loops_and_findings_are_counted(self):
         self.assertEqual((self.m["rework"], self.m["critical"], self.m["important"]), (2, 1, 2))
+
+
+def closing(*lines, day="2026-12-20 10:00"):
+    return "\n".join([f"## {day} · MR → COMPLETED", *lines, ""])
+
+
+class LessonTests(unittest.TestCase):
+    def test_lessons_keep_their_cause_and_none_gives_nothing(self):
+        e = tm.parse(closing("Lesson: late-decision · style changed · show it at gate #1", "- Lesson: no cause given"))[0]
+        self.assertEqual(tm.lessons(e), [("late-decision", "style changed · show it at gate #1"), ("other", "no cause given")])
+        self.assertEqual(tm.lessons(tm.parse(closing("Lesson: none"))[0]), [])
+
+    def test_report_groups_them_by_cause(self):
+        devs = {k: tm.metrics(tm.parse(closing(f"Lesson: {c} · x"))) for k, c in [("a", "rework"), ("b", "environment"), ("c", "rework")]}
+        lines = [l for l in tm.report(devs, "x", "y").splitlines() if l.endswith(": x")]
+        self.assertEqual(lines, ["- [environment] b: x", "- [rework] a: x", "- [rework] c: x"])
+
+
+class DueTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.addCleanup(setattr, tm, "STATE", tm.STATE)
+        tm.STATE = pathlib.Path(tmp.name)
+        for folder in ("repo", "_retro"):
+            (tm.STATE / folder).mkdir()
+
+    def trace(self, name, text):
+        (tm.STATE / "repo" / f"{name}.trace.md").write_text(text, encoding="utf-8")
+
+    def test_counts_closures_with_lessons_even_none_and_skips_the_rest(self):
+        self.trace("1", closing("Lesson: none"))
+        self.trace("2", closing("Lesson: rework · x") + closing("Lesson: rework · y"))
+        self.trace("3", closing("Done: closed before lessons existed"))
+        self.assertEqual(tm.closed_since_retro(), 2)
+
+    def test_a_saved_retro_restarts_the_count_and_last_run_does_not(self):
+        self.trace("1", closing("Lesson: none", day="2026-12-20 10:00"))
+        self.trace("2", closing("Lesson: none", day="2026-12-20 18:00"))
+        (tm.STATE / "_retro" / "last-run.md").write_text("x")
+        self.assertEqual(tm.closed_since_retro(), 2)
+        retro = tm.STATE / "_retro" / "2026-12-20.md"
+        retro.write_text("x")
+        noon = tm.datetime(2026, 12, 20, 12).timestamp()
+        os.utime(retro, (noon, noon))
+        self.assertEqual(tm.closed_since_retro(), 1)
 
 
 if __name__ == "__main__":

@@ -36,8 +36,11 @@ ls ~/.claude/dev-state/<repo-key>/
 ```
 
 - **Argument given** → use that development. A bare number means `<PREFIX>-<n>` with config
-  `work_item.prefix` (`123` → `PROJ-123`). Not found → say so, then list what does exist for this
-  repo rather than inventing state.
+  `work_item.prefix` (`123` → `PROJ-123`). A blueprint task (`T-3`) is in the `title`, not in the file name.
+  Not found under this repo → look for it in the other folders of `~/.claude/dev-state/`, because the session may
+  have started in a parent folder or in the blueprint's repo. One non-terminal match whose `repo_root` exists →
+  use it and say which repo it is; several → ask. None → say so, then list what does exist for this repo rather
+  than inventing state.
 - **No argument, exactly one non-terminal development** (`status` is `active`, `waiting_user` or
   `blocked`) → resume it.
 - **No argument, several** → show a short list — id, phase, status, last_updated, next action in one
@@ -45,9 +48,8 @@ ls ~/.claude/dev-state/<repo-key>/
 - **No checkpoint at all** → say so plainly and offer to start the development normally (which
   creates one). Do not fabricate a recovered state.
 
-- **Blueprint checkpoints** (`kind: blueprint`, `blueprint-<project>…`) are listed with the others,
-  labelled `blueprint`; resuming one hands over to `/blueprint`, which reads it (§1.3) — no git
-  reconciliation beyond the docs' own versions.
+- **Blueprints** keep their state in `docs/blueprint/<name>/`, not in a checkpoint: "retoma el blueprint"
+  → `/blueprint`. An old `kind: blueprint` checkpoint is history; do not resume it as a development.
 
 `<id>.trace.md` files are the trace of a development, not developments — skip them when listing.
 `completed` and `cancelled` developments are never offered as active; mention them only if the user
@@ -61,8 +63,10 @@ second checkout, a renamed remote), show what you found and ask — do not silen
 Read the whole file. Extract: work item, `status`, `phase`, plan and `plan_version` /
 `plan_approved` / `plan_fingerprint`, user decisions, research findings, branches, TDD flags,
 progress, current problem, documentation and review state, version state, MR state, next action,
-resume notes. From `<id>.trace.md` read only the last block. With a `trace_artifact_url`, `Artifact
-read` it once so the next publish point (gate or ✘ stop) can republish it.
+resume notes. From `<id>.trace.md` read only the last block.
+
+With an approved plan and no code yet, read the plan whole and then only the files it marks to read first. The
+research was left behind on purpose: do not survey the repo again.
 
 ## Step 3 — reconcile with Git (read-only)
 
@@ -112,6 +116,8 @@ Destroy nothing. Reset nothing. Let the user decide.
   the repository state is compatible → **the approval still stands.** Do not ask
   "¿Apruebas este plan?" again merely because the session changed. Continue from the pending phase.
   The same holds for `mr_approved: true`.
+- `plan_approved: false` with a plan written → it still needs its yes. Do not print the whole plan again: goal, decisions
+  the user has not seen, risks and the plan's path, then gate #1 as in `dev-task` §6.
 - `research_status: complete` → do not research again unless the next action requires it, new
   evidence appeared, or the repo changed materially.
 - `plan_approved: true` → do not plan again. Planning re-enters only on

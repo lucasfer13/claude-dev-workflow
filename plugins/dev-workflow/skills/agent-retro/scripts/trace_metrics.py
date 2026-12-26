@@ -1,6 +1,7 @@
-"""Workflow metrics from the dev-state traces: failures per phase, review loops, findings, plan changes, lead time.
+"""Workflow metrics from the dev-state traces: lessons, failures per phase, review loops, findings, plan changes, lead time.
 
 Usage: python trace_metrics.py <from YYYY-MM-DD> <to YYYY-MM-DD> [--exclude <glob>]...
+       python trace_metrics.py --due    whether enough developments closed since the last saved retro
 --exclude skips traces whose "<repo-key>/<id>" or repo key matches the glob; blueprint traces are always skipped.
 """
 import fnmatch
@@ -38,6 +39,9 @@ CRITICAL = re.compile(r"\b(\d{1,2}) ?CRIT(?:ICAL)?\b")
 IMPORTANT = re.compile(r"\b(\d{1,2}) ?IMP(?:ORTANT)?\b")
 FIX_LOOPS = re.compile(r"^(?:Fix loops|Rondas de arreglo): (\d+)", re.M)
 ATTEMPTS = re.compile(r"^(?:Attempts|Intentos):\s*")
+LESSON = re.compile(r"^\s*(?:- )?Lesson:\s*(.+?)\s*$", re.M)
+RETRO_FILE = re.compile(r"\d{4}-\d{2}(-\d{2})?\.md")
+RETRO_EVERY = 5
 FINDINGS_LINE = re.compile(r"^(?:Findings|Hallazgos): (\d+) CRITICAL · (\d+) IMPORTANT", re.M)
 
 
@@ -107,6 +111,28 @@ def findings(entry):
     return (int(c.group(1)) if c else 0, int(i.group(1)) if i else 0) if (c or i) else None
 
 
+def lessons(entry):
+    """(cause, text) of each lesson; `Lesson: none` gives nothing."""
+    found = []
+    for line in LESSON.findall(entry.text):
+        cause, _, text = line.partition(" · ")
+        if text:
+            found.append((cause.strip().lower(), text))
+        elif cause.lower() != "none":
+            found.append(("other", cause))
+    return found
+
+
+def closed_since_retro():
+    """Developments with a lesson line, `none` included, written after the last saved retro."""
+    saved = [f.stat().st_mtime for f in (STATE / "_retro").glob("*.md") if RETRO_FILE.fullmatch(f.name)]
+    last = datetime.fromtimestamp(max(saved)) if saved else datetime.min
+    return sum(
+        any(e.stamp > last and LESSON.search(e.text) for e in parse(f.read_text(encoding="utf-8", errors="replace")))
+        for f in STATE.glob("*/*.trace.md")
+    )
+
+
 def metrics(entries):
     stamps = defaultdict(list)
     for e in entries:
@@ -120,6 +146,7 @@ def metrics(entries):
     return {
         "entries": len(entries),
         "failures": [f for e in entries for f in failures(e)],
+        "lessons": [l for e in entries for l in lessons(e)],
         "attempts": sum(1 for e in entries for l in e.body if l.strip().startswith(("Attempts", "Intentos"))),
         "rework": sum(1 for e in entries if REWORK.search(" ".join(e.steps)))
         + sum(int(n) for e in entries for n in FIX_LOOPS.findall(e.text)),
@@ -174,6 +201,9 @@ def report(devs, start, end):
         lead = f"{d['lead_h']:.1f}" if d["lead_h"] is not None else "–"
         out.append(f"| {k} | {d['entries']} | {len(d['failures'])} | {d['rework']} | {d['critical']}/{d['important']}"
                    f" | {d['plan_changes']} | {lead} |")
+    noted = sorted((cause, k, text) for k, d in devs.items() for cause, text in d["lessons"])
+    if noted:
+        out += ["", "## Lessons by cause", ""] + [f"- [{cause}] {k}: {text}" for cause, k, text in noted]
     out += ["", "## ✘ reasons (for the retro)", ""]
     for k, d in devs.items():
         for b, line in d["failures"]:
@@ -193,6 +223,9 @@ def main():
             excludes.append(argv.pop(0))
         else:
             args.append(a)
+    if args == ["--due"]:
+        closed = closed_since_retro()
+        return print(f"{'due' if closed >= RETRO_EVERY else 'not yet'}: {closed}/{RETRO_EVERY}")
     if len(args) != 2:
         sys.exit(__doc__)
     print(report(load(args[0], args[1], excludes), *args))

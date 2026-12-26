@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guide</title>
+<style>
+:root{--pad:clamp(18px,4vw,60px)}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{font:400 18px/1.5 var(--text);background:var(--paper);color:var(--ink)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+h1,h2{font-family:var(--display);font-weight:700;line-height:1.05;text-wrap:balance}
+h1{font-size:clamp(38px,5vw,72px)}h2{font-size:clamp(30px,3.4vw,48px)}h3{font-size:24px;line-height:1.2;text-wrap:balance}
+nav{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;display:flex;flex-wrap:wrap;gap:0 26px;padding:10px var(--pad)}
+nav a{color:inherit;text-decoration:none;padding:6px 0;font-weight:600}nav a:hover{text-decoration:underline;text-underline-offset:5px}
+.top{padding:clamp(28px,4vw,56px) var(--pad) 0}.top p{max-width:44em;margin-top:14px;font-size:20px}
+#bad{background:#fff;border:3px solid var(--accent);margin:20px var(--pad) 0;padding:14px 20px;font-weight:600;white-space:pre-line}
+section{padding:clamp(40px,5vw,72px) var(--pad) 0}section>p{max-width:46em;margin-top:10px}main{padding-bottom:80px}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+button{font:inherit;font-weight:600;color:inherit;cursor:pointer;background:none}
+.pick button,.go button{border:2px solid var(--ink);padding:8px 16px;border-radius:99px}
+.pick button[aria-pressed=true],.go .main{background:var(--ink);color:#fff}
+.pick button:not([aria-pressed=true]):hover,.go button:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}.go .main:hover:not(:disabled){background:var(--accent);color:#fff}
+.key{display:flex;flex-wrap:wrap;gap:6px 26px;margin-top:16px;font-size:16px}.key span{display:flex;align-items:center;gap:8px}
+.key b{font-weight:400}.key i{width:26px;height:16px;background:#fff;border:2px solid var(--ink)}.key .n{background:var(--accent);border-color:var(--accent)}.key .f{background:none;border:2px dashed var(--soft)}
+.row{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(330px,1fr);gap:24px clamp(24px,3vw,52px);margin-top:18px;align-items:start}
+.map{overflow-x:auto}.map svg{display:block;width:100%;height:auto;margin-inline:auto}
+.panel{background:#fff;padding:24px 26px 26px}.panel p{margin-top:10px}.panel .l{font-weight:700;margin-top:16px}.panel .l+p,.panel .l+ul{margin-top:2px}
+.panel ul{padding-left:20px}.panel a{color:var(--accent);font-weight:600;text-underline-offset:4px}
+pre{font:600 16px/1.5 Consolas,ui-monospace,monospace;background:var(--paper);padding:10px 14px;margin-top:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.tag{display:inline-block;font-size:16px;font-weight:700;margin-bottom:8px}.tag.no{color:var(--accent)}
+.go{display:flex;gap:10px;align-items:center;margin-top:20px}.go button:disabled{opacity:.4;cursor:default}.go span{margin-left:auto}
+.now{display:flex;flex-wrap:wrap;margin-top:14px;border-top:2px solid var(--ink)}.now div{flex:1 1 180px;padding:12px 16px 4px 0}.now b{display:block;font-size:21px;line-height:1.2}.now .ch b{color:var(--accent)}
+ol{list-style:none;padding:0;margin-top:18px;columns:2;column-gap:32px}ol li{break-inside:avoid;border-bottom:1px solid var(--line)}
+ol button{border:0;padding:8px 0;text-align:left;width:100%;display:flex;gap:10px;font-weight:400}ol button:hover{color:var(--accent)}ol [aria-current]{font-weight:700;color:var(--accent)}
+ol i{font-style:normal;margin-left:auto;font-size:16px;color:var(--soft);white-space:nowrap}ol b{min-width:1.4em;font-weight:inherit}
+.tw{overflow-x:auto;margin-top:20px}table{border-collapse:collapse;width:100%;min-width:820px}th,td{text-align:left;vertical-align:top;padding:12px 18px 12px 0;border-bottom:1px solid var(--line)}thead th{border-bottom:2px solid var(--ink)}
+dl,.sts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:22px 40px;margin-top:22px}dt{font-weight:700;font-size:20px}dd{margin:0}dl div:target{outline:3px solid var(--accent);outline-offset:8px}
+svg text{font-family:var(--text);fill:var(--ink)}svg .nn{font-size:22px;font-weight:700}svg .ns{font-size:17px}svg .el{font-size:17px;font-weight:600;paint-order:stroke;stroke:var(--paper);stroke-width:7px}
+.nd[tabindex]{cursor:pointer}.nd:focus{outline:none}.nd:focus-visible .bx{stroke:var(--accent);stroke-width:6}
+.bx{fill:#fff;stroke:var(--ink);stroke-width:2.5}.eg{fill:none;stroke:var(--ink);stroke-width:2.5}.hd{fill:var(--ink)}
+.nd.on .bx{fill:var(--accent);stroke:var(--accent)}.nd.on text{fill:#fff}.eg.on{stroke:var(--accent);stroke-width:5}.el.on,.hd.on{fill:var(--accent)}
+.nd.fut .bx{fill:none;stroke:var(--soft);stroke-dasharray:7 6}.nd.fut text,.el.fut{fill:var(--soft)}.eg.fut{stroke:var(--line);stroke-dasharray:7 6;stroke-width:2}.hd.fut{fill:var(--line)}
+.nd.sel .bx{stroke-width:6}.nd.down .bx{fill:#fff;stroke-width:3;stroke-dasharray:2 5}.nd.down .nn{text-decoration:line-through}
+.quiet .nd:not(.on):not(.down):not(.fut) .bx,.quiet .eg:not(.on){stroke:var(--line)}.quiet .hd:not(.on){fill:var(--line)}.quiet .el:not(.on){fill:var(--soft)}
+@media(max-width:1000px){.row{grid-template-columns:minmax(0,1fr)}ol{columns:1}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav id="nav"></nav>
+<div class="top"><h1 id="h"></h1><p id="in"></p></div>
+<div id="bad" role="alert" hidden></div>
+<main>
+<section id="journeys"><h2 data-l="journeys"></h2><div class="pick" id="jp" role="group"></div><p id="ji"></p>
+<div class="row"><div><div class="map" id="jm"></div><div class="now" id="jn" aria-live="polite"></div><ol id="jl"></ol></div><div class="panel" id="jd" aria-live="polite"></div></div></section>
+<section id="tasks"><h2 data-l="tasks"></h2><p data-l="tasksIntro"></p><div class="pick" id="tp" role="group"></div>
+<div class="key"><span><i></i><b data-l="exists"></b></span><span><i class="n"></i><b data-l="adds"></b></span><span><i class="f"></i><b data-l="later"></b></span></div>
+<div class="row"><div class="map" id="tm"></div><div class="panel" id="td" aria-live="polite"></div></div></section>
+<section id="states"><h2 data-l="states"></h2><div class="map" id="sm" style="margin-top:22px"></div><div class="sts" id="sd"></div></section>
+<section id="channels"><h2 data-l="channels"></h2><div class="tw"><table><thead><tr id="ch"></tr></thead><tbody id="cb"></tbody></table></div></section>
+<section id="words"><h2 data-l="words"></h2><dl id="wl"></dl></section>
+</main>
+<script src="data.js"></script>
+<script>
+const LABELS = {
+  journeys: "Follow it step by step", tasks: "What each task adds", states: "The states it goes through", channels: "How the pieces talk", words: "Words that come up",
+  tasksIntro: "Choose a task to see which part of the map it touches. Choose a piece to see what it does and why it is separate.",
+  exists: "Already there by then", adds: "What the task adds or changes", later: "Comes later",
+  works: "Works today", comes: "Comes with", today: "Today", now: "What works now", before: "Before", after: "After", example: "An example", fails: "If something fails",
+  asks: "What it will probably ask you", newWords: "New words", does: "What it does", keeps: "What it keeps", why: "Why it is like this",
+  previous: "Previous", next: "Next", of: "of", back: "Back", down: "down",
+  channelHeads: ["Channel", "Between", "Does the sender wait?", "If the other side is down", "Why there"], ...GUIDE.labels,
+};
+const $ = id => document.getElementById(id), W = 176, H = 70, CX = 250, CY = 215;
+const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+const rank = t => ORDER.indexOf(t), done = t => DONE.includes(t), today = ORDER.filter(done).at(-1) ?? ORDER[0];
+const slug = w => "w-" + Object.keys(WORDS).indexOf(w);
+const at = (n, cx = CX, cy = CY) => ({ x: n.at[0] * cx + W / 2 + 6, y: n.at[1] * cy + H / 2 + 6 });
+const atState = n => at(n, 370, 115);
+const para = (label, text) => text ? `<p class="l">${esc(label)}</p><p>${esc(text)}</p>` : "";
+
+function problems() {
+  const out = [], need = (ok, text) => ok || out.push(text);
+  const task = (t, where) => need(ORDER.includes(t), `${where}: task ${t} is not in ORDER`);
+  DONE.forEach(t => task(t, "DONE"));
+  for (const [k, p] of Object.entries(PIECES)) task(p.task, k);
+  for (const [k, l] of Object.entries(LINKS)) { task(l.task, k); if (l.until) task(l.until, k); need(PIECES[l.from] && PIECES[l.to], `${k}: unknown piece`); }
+  for (const [k, j] of Object.entries(JOURNEYS)) j.steps.forEach((s, i) => {
+    const w = `${k}, step ${i + 1}`; task(s.task, w);
+    s.links.forEach(l => need(LINKS[l.replace(/^-/, "")], `${w}: unknown link ${l}`));
+    (s.down || []).forEach(p => need(PIECES[p], `${w}: unknown piece ${p}`));
+    need(s.now.length === j.track.length, `${w}: now needs ${j.track.length} values`);
+  });
+  for (const [k, t] of Object.entries(TASKS)) { task(k, "TASKS"); t.touches.forEach(l => need(LINKS[l], `${k}: unknown link ${l}`)); t.words.forEach(w => need(WORDS[w], `${k}: unknown word ${w}`)); }
+  for (const [k, s] of Object.entries(STATES)) task(s.task, k);
+  MOVES.forEach(([a, b]) => need(STATES[a] && STATES[b], `move ${a} → ${b}: unknown state`));
+  return out;
+}
+
+function route(l) {
+  const p = at(PIECES[l.from]), q = at(PIECES[l.to]);
+  if (l.over) {
+    const y = p.y - H / 2, d = Math.sign(q.x - p.x);
+    return { d: `M${p.x + 20 * d} ${y} C${p.x + 70 * d} ${y - 90},${q.x - 120 * d} ${y - 90},${q.x - 40 * d} ${q.y - H / 2 - 5}`, x: (p.x + q.x) / 2 - 20 * d, y: y - 74 };
+  }
+  const dx = q.x - p.x, dy = q.y - p.y, len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
+  const s = Object.values(LINKS).some(o => o.from === l.to && o.to === l.from) ? -13 : 0;
+  // Where the shifted line leaves each box.
+  const leave = (ux, uy) => Math.min((W / 2 - Math.sign(ux) * nx * s) / Math.abs(ux || 1e-9), (H / 2 - Math.sign(uy) * ny * s) / Math.abs(uy || 1e-9)) + 7 / len;
+  const a = leave(dx, dy), b = leave(-dx, -dy), x1 = p.x + dx * a + nx * s, y1 = p.y + dy * a + ny * s, x2 = q.x - dx * b + nx * s, y2 = q.y - dy * b + ny * s;
+  const off = s ? -22 : -24, flat = Math.abs(dy) < 1, tall = Math.abs(dx) < 1;
+  return { d: `M${x1} ${y1} L${x2} ${y2}`, x: (x1 + x2) / 2 + (flat ? 0 : tall ? (s ? nx * -36 : 40) : nx * off), y: (y1 + y2) / 2 + (flat ? (s ? ny * -22 + 5 : -12) : tall ? 5 : ny * off + 5) };
+}
+const heads = id => `<defs>${["on", "", "fut"].map(c => `<marker id="${id}h${c}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="${c === "on" ? 4.2 : 6}" markerHeight="${c === "on" ? 4.2 : 6}" orient="auto-start-reverse"><path class="hd ${c}" d="M0 0L10 5L0 10z"/></marker>`).join("")}</defs>`;
+const box = (p, c, name, role, extra = "", round = 0) => `<g class="nd ${c}" ${extra}><rect class="bx" x="${p.x - W / 2}" y="${p.y - H / 2}" width="${W}" height="${H}" rx="${round}"/><text class="nn" x="${p.x}" y="${p.y - 2}" text-anchor="middle">${esc(name)}</text><text class="ns" x="${p.x}" y="${p.y + 20}" text-anchor="middle">${esc(role)}</text></g>`;
+function frame(points, inner, id, cls, top = 0) {
+  const w = Math.max(...points.map(p => p.x)) + W / 2 + 6, h = Math.max(...points.map(p => p.y)) + H / 2 + 6;
+  return `<svg viewBox="0 ${-top} ${w} ${h + top}" class="${cls}" style="min-width:${Math.min(w * .65, 760)}px;max-width:${w * 1.15}px" role="group" aria-label="${esc(GUIDE.title)}">${heads(id)}${inner}</svg>`;
+}
+function map(id, until, { task, on = [], down = [], sel, quiet } = {}) {
+  const run = Object.fromEntries(on.map(l => [l.replace(/^-/, ""), l[0] === "-"])), used = new Set(Object.keys(run).flatMap(k => [LINKS[k].from, LINKS[k].to]));
+  const age = t => t === task ? "on" : rank(t) <= rank(until) ? "" : "fut";
+  let s = "";
+  for (const [k, l] of Object.entries(LINKS)) {
+    if (l.until && rank(l.until) <= rank(until) && !(k in run)) continue;
+    const c = k in run ? "on" : age(l.task), r = route(l), tip = `url(#${id}h${c})`, back = run[k];
+    s += `<path class="eg ${c}" d="${r.d}" ${back ? "" : `marker-end="${tip}"`} ${back || l.both && !(k in run) ? `marker-start="${tip}"` : ""}/><text class="el ${c}" x="${r.x}" y="${r.y}" text-anchor="middle">${esc(l.label)}</text>`;
+  }
+  for (const [k, p] of Object.entries(PIECES)) {
+    const off = down.includes(k), c = off ? "down" : used.has(k) ? "on" : age(p.task);
+    s += box(at(p), c + (sel === k ? " sel" : ""), p.name, off ? LABELS.down : p.role, `data-k="${k}" tabindex="0" role="button" aria-label="${esc(p.name)}, ${esc(off ? LABELS.down : p.role)}"`, p.store ? 18 : 0);
+  }
+  return frame(Object.values(PIECES).map(p => at(p)), s, id, quiet ? "quiet" : "", Object.values(LINKS).some(l => l.over && PIECES[l.from].at[1] === 0) ? 95 : 0);
+}
+const tag = t => `<span class="tag ${done(t) ? "" : "no"}">${esc(done(t) ? LABELS.works : `${LABELS.comes} ${t}`)}</span>`;
+const picks = (el, items, now) => { el.innerHTML = items.map(([k, n]) => `<button data-k="${k}" aria-pressed="${k === now}">${esc(n)}</button>`).join(""); };
+const keep = (el, q) => el.querySelector(q)?.focus({ preventScroll: true });
+const link = h => history.replaceState(null, "", "#" + h);
+function onPiece(el, f) {
+  el.onclick = e => { const g = e.target.closest(".nd"); if (g) f(g.dataset.k); };
+  el.onkeydown = e => { const g = e.target.closest(".nd"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); f(g.dataset.k); } };
+}
+
+let journey = Object.keys(JOURNEYS)[0], step = 0;
+function showJourney() {
+  const j = JOURNEYS[journey], s = j.steps[step], old = j.steps[step - 1];
+  picks($("jp"), Object.entries(JOURNEYS).map(([k, v]) => [k, v.name]), journey);
+  $("ji").textContent = j.intro;
+  $("jm").innerHTML = map("j", today, { on: s.links, down: s.down, quiet: true });
+  $("jn").innerHTML = j.track.map((t, i) => `<div class="${old && old.now[i] !== s.now[i] ? "ch" : ""}">${esc(t)}<b>${esc(s.now[i])}</b></div>`).join("");
+  $("jl").innerHTML = j.steps.map((x, i) => `<li><button data-i="${i}" ${i === step ? 'aria-current="step"' : ""}><b>${i + 1}</b>${esc(x.title)}<i>${done(x.task) ? "" : x.task}</i></button></li>`).join("");
+  $("jd").innerHTML = `${tag(s.task)}<h3>${step + 1}. ${esc(s.title)}</h3><p>${esc(s.text)}</p>${para(LABELS.why, s.why)}${s.data ? `<pre>${esc(s.data)}</pre>` : ""}<div class="go"><button id="prev" ${step ? "" : "disabled"}>${esc(LABELS.previous)}</button><button id="next" class="main" ${step < j.steps.length - 1 ? "" : "disabled"}>${esc(LABELS.next)}</button><span>${step + 1} ${esc(LABELS.of)} ${j.steps.length}</span></div>`;
+  $("prev").onclick = () => { go(step - 1); ($("prev").disabled ? $("next") : $("prev")).focus({ preventScroll: true }); };
+  $("next").onclick = () => { go(step + 1); ($("next").disabled ? $("prev") : $("next")).focus({ preventScroll: true }); };
+}
+function go(i) { step = i; showJourney(); link(`journey=${journey}/${i + 1}`); }
+$("jp").onclick = e => { const b = e.target.closest("button"); if (b) { journey = b.dataset.k; go(0); keep($("jp"), "[aria-pressed=true]"); } };
+$("jl").onclick = e => { const b = e.target.closest("button"); if (b) { go(+b.dataset.i); keep($("jl"), "[aria-current]"); } };
+onPiece($("jm"), k => { task = "today"; piece = k; showTask(); $("tasks").scrollIntoView(); });
+
+let task = "today", piece = null;
+function showTask() {
+  const t = TASKS[task];
+  picks($("tp"), [["today", LABELS.today], ...Object.keys(TASKS).sort((a, b) => rank(a) - rank(b)).map(k => [k, k])], task);
+  $("tm").innerHTML = map("t", t ? task : today, { task: t && task, on: t?.touches, sel: piece });
+  if (piece) {
+    const p = PIECES[piece];
+    $("td").innerHTML = `${tag(p.task)}<h3>${esc(p.name)}</h3>${para(LABELS.does, p.does)}${para(LABELS.keeps, p.keeps)}${para(LABELS.why, p.why)}<div class="go"><button id="back">${esc(LABELS.back)}</button></div>`;
+    $("back").onclick = () => { piece = null; showTask(); keep($("tp"), "[aria-pressed=true]"); };
+  } else if (!t) $("td").innerHTML = `<h3>${esc(LABELS.now)}</h3><p>${esc(TODAY)}</p>`;
+  else $("td").innerHTML = `${tag(task)}<h3>${esc(t.title)}</h3>${para(LABELS.before, t.before)}${para(LABELS.after, t.after)}${para(LABELS.example, t.example)}${para(LABELS.fails, t.fails)}${t.asks.length ? `<p class="l">${esc(LABELS.asks)}</p><ul>${t.asks.map(a => `<li>${esc(a)}</li>`).join("")}</ul>` : ""}${t.words.length ? `<p class="l">${esc(LABELS.newWords)}</p><p>${t.words.map(w => `<a href="#${slug(w)}">${esc(w)}</a>`).join(", ")}</p>` : ""}`;
+}
+$("tp").onclick = e => { const b = e.target.closest("button"); if (b) { task = b.dataset.k; piece = null; showTask(); keep($("tp"), "[aria-pressed=true]"); link("task=" + task); } };
+onPiece($("tm"), k => { piece = k; showTask(); keep($("tm"), `[data-k="${k}"]`); });
+
+function showStates() {
+  let s = "";
+  for (const [a, b, why] of MOVES) {
+    const p = atState(STATES[a]), q = atState(STATES[b]), c = done(STATES[b].task) && done(STATES[a].task) ? "" : "fut", d = Math.sign(q.x - p.x), v = Math.sign(q.y - p.y);
+    const path = !v ? `M${p.x + d * W / 2} ${p.y} L${q.x - d * (W / 2 + 5)} ${q.y}` : !d ? `M${p.x} ${p.y + v * H / 2} L${q.x} ${q.y - v * (H / 2 + 5)}` : `M${p.x} ${p.y + v * H / 2} V${q.y} H${q.x - d * (W / 2 + 5)}`;
+    s += `<path class="eg ${c}" d="${path}" marker-end="url(#sh${c})"/><text class="el ${c}" x="${(p.x + q.x) / 2 - (v ? d * W / 4 : 0)}" y="${d ? q.y - 12 : (p.y + q.y) / 2 + 5}" text-anchor="middle">${esc(why)}</text>`;
+  }
+  for (const n of Object.values(STATES)) s += box(atState(n), done(n.task) ? "" : "fut", n.name, done(n.task) ? n.code : `${LABELS.comes} ${n.task}`);
+  $("sm").innerHTML = frame(Object.values(STATES).map(atState), s, "s", "");
+  $("sd").innerHTML = Object.values(STATES).map(n => `<div><h3>${esc(n.name)}</h3><p>${esc(n.text)}</p></div>`).join("");
+}
+
+function fromLink() {
+  const [k, v] = decodeURIComponent(location.hash.slice(1)).split("=");
+  if (k === "task" && TASKS[v]) { task = v; piece = null; showTask(); $("tasks").scrollIntoView(); }
+  if (k === "journey" && JOURNEYS[v?.split("/")[0]]) { const [j, n] = v.split("/"); journey = j; step = Math.min(Math.max((+n || 1) - 1, 0), JOURNEYS[j].steps.length - 1); showJourney(); $("journeys").scrollIntoView(); }
+}
+
+const { fontsHref, ...look } = GUIDE.look;
+for (const [k, v] of Object.entries(look)) document.documentElement.style.setProperty("--" + k, v);
+if (fontsHref) document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href: fontsHref }));
+document.documentElement.lang = GUIDE.lang; document.title = $("h").textContent = GUIDE.title; $("in").textContent = GUIDE.intro;
+document.querySelectorAll("[data-l]").forEach(e => { e.textContent = LABELS[e.dataset.l]; });
+$("states").hidden = !Object.keys(STATES).length; $("channels").hidden = !CHANNELS.length; $("words").hidden = !Object.keys(WORDS).length;
+$("nav").innerHTML = ["journeys", "tasks", "states", "channels", "words"].filter(s => !$(s).hidden).map(s => `<a href="#${s}">${esc(LABELS[s])}</a>`).join("");
+const bad = problems();
+if (bad.length) { $("bad").hidden = false; $("bad").textContent = "data.js:\n" + bad.join("\n"); }
+else {
+  showJourney(); showTask(); if (!$("states").hidden) showStates();
+  $("ch").innerHTML = LABELS.channelHeads.map(h => `<th>${esc(h)}</th>`).join("");
+  $("cb").innerHTML = CHANNELS.map(([a, ...r]) => `<tr><th scope="row">${esc(a)}</th>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("");
+  $("wl").innerHTML = Object.entries(WORDS).map(([w, t]) => `<div id="${slug(w)}"><dt>${esc(w)}</dt><dd>${esc(t)}</dd></div>`).join("");
+  fromLink(); addEventListener("hashchange", fromLink);
+}
+</script>
+</body>
+</html>

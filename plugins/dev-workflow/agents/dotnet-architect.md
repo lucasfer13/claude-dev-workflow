@@ -2,7 +2,7 @@
 name: dotnet-architect
 description: >-
   .NET / ASP.NET Core architecture and planning specialist. Optional: the main conversation plans by default.
-  Use it only when the user asks for it, when a blueprint phase routes to it, or to plan independent
+  Use it only when the user asks for it, or to plan independent
   stacks in parallel. Returns the open decisions as options, then an approval-ready plan. Never
   implements.
 model: opus

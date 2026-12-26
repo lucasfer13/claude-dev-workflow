@@ -17,8 +17,8 @@
     {
       "name": "blueprint",
       "source": "./plugins/blueprint",
-      "description": "Idea or new feature to executable backlog: product, technical, UX/UI (Claude Design) and backlog phases with context-packed tasks, a consistency reviewer after every phase, lint + guard hooks, checkpoints, online doc and dashboard.",
-      "version": "0.2.0",
+      "description": "Plan a new project or a large change before building it: brainstorming, architecture options with repos and folder structure, visual direction with a clickable prototype, one approval, and small tasks for /dev-task, detailed one delivery at a time.",
+      "version": "0.3.0",
       "category": "productivity"
     }
   ]

@@ -1,5 +1,5 @@
 {
-  "description": "Blueprint gates: approved docs change only through a version bump, phases in order (product → technical → design or skipped → backlog), ask before merging an evolution into the base, quick lint after every doc write.",
+  "description": "Blueprint gates: approved content changes only after going back to draft, tasks wait for the approval, quick lint after every write.",
   "hooks": {
     "PreToolUse": [
       {

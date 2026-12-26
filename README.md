@@ -13,12 +13,15 @@ request → classify → research → questions (options, no decisions) → you 
 - **Stack skills** (.NET, React, Android, Node) load only when the code needs them.
 - **TDD**: test → red → implement → green; 3-8 tests per slice, only where they earn it.
 - **QA on the running app**, any stack: starts the service or frontend, tests the acceptance criteria and
-  leaves E2E tests in the project's own harness. High-risk changes get an independent QA agent.
+  leaves E2E tests in the project's own harness. How to run and try each project is kept in its own `verify` skill, so
+  the next task does not work it out again. High-risk changes get an independent QA agent.
 - **Per-phase acceptance criteria** (`rules/reference/transitions.md`): a phase closes only with evidence
   seen in the session. Reports are printed at the two gates, at closure and on a ✘, not at every phase.
+- **You understand before you decide**: complex tasks start with a short plain-words explanation of what changes, with an
+  example, before any question.
 - **Two human gates**: plan approval and final validation before the review request.
 - **Checkpoints** in `~/.claude/dev-state/` so any session can resume a development (`/dev-resume`), plus
-  an append-only trace rendered to a private page at the gates.
+  an append-only trace, rendered to a private page only when you ask.
 - **Guard hook** (PreToolUse) enforcing what text rules keep missing: no force-push / `reset --hard` /
   rebase of pushed history, no attribution trailers, no work-item ids or comment bloat (> ¼) in commits,
   review-request title and sections, filler openers and over-long sections, ASCII-only tracker writes, forbidden models, no repo edits before
@@ -73,7 +76,7 @@ Re-run it after every plugin update. Requires Python 3 on `PATH` (for the guard 
 | `skills/*-craft` | design and implementation rules per stack: `dotnet`, `react`, `android`, `node` |
 | `skills/dev-resume` | resumes a development from its checkpoint, reconciled against git |
 | `skills/pr-review` | quick read-only review of someone else's PR/MR or branch: quality, AI slop, edge cases (`--deep` for opus) |
-| `skills/agent-retro` | monthly retro over the traces: metrics per phase and at most 3 change proposals the user approves |
+| `skills/agent-retro` | retro over the traces, offered every 5 closed developments: lessons noted at each closure, metrics per phase and at most 3 change proposals the user approves |
 | `skills/install-rules` | installs / updates the rules |
 | `hooks/` | the guard |
 | `rules/` | short always-on `CLAUDE.md` rules, reference docs, trace renderer |
@@ -82,56 +85,43 @@ A project-level `CLAUDE.md` or project skills always win over these rules.
 
 ## Plugin 2 — `blueprint`
 
-From an idea — or a new feature for an existing project — to a backlog the development workflow can
-execute. `/blueprint` is the hub: it shows the state of every phase, asks which one to do, and resumes
-or completes any of them.
+For before the code: a new project, or a change too large for one `/dev-task`. One command, `/blueprint`,
+with two paths:
 
-```
-/blueprint-scope   → product-analyst       → PRODUCT.md    vision, roles, scope, MVP, features with AC-ids, NFRs, glossary
-/blueprint-tech    → project architect      → TECHNICAL.md  decisions, data model + ER, integrations, permissions,
-                     | stack architects                     test strategy, threats, rollout, spikes
-                     | solution-architect
-/blueprint-design  → ux-designer + canvas   → DESIGN.md     flows, screens with every state, components, WCAG 2.2 AA
-                                                            (or an explicit "no UI" skip)
-/blueprint-backlog → delivery-manager       → BACKLOG.md    epics → stories → tasks with context pack,
-                                                            Ready when, Done when; goal-based sprints
-after every phase  → /blueprint-review: lint + a fresh blueprint-reviewer, cross-checked against every
-                     earlier doc, fixes to each owner and decisions to you, until 0 BLOCKER / MAJOR
-```
+| | New project | Large change with a functional spec |
+|---|---|---|
+| 1 | Brainstorm 3-5 different approaches | Understand the spec, find gaps |
+| 2 | Idea in half a page | 2-3 ways to fit it in the codebase or a new one |
+| 3 | Architecture and design together, with a clickable prototype | Design and prototype, only if screens change |
+| 4 | **One approval** | **One approval** |
+| 5 | Skeleton working end to end, then small deliveries | Tasks by repo, in order |
 
-- **You decide everything.** Every agent returns options; answers go to `DECISIONS.md` and are never
-  asked twice.
-- **New product or evolution.** Evolutions live in `docs/blueprint/<project>/evolutions/<evo>/` as deltas
-  against the base docs and are merged into them on your approval. The technical and design phases go
-  to the project's own architect / designer when it has them.
-- **Tasks written for a clean session.** Each agent-ready task carries only the facts it needs, where
-  to touch the code, what its dependencies leave behind, what is out of scope, the checks that make it
-  ready and the evidence that makes it done. `/dev-task T-03.2.1` briefs from the pack and records the
-  outcome in `PROGRESS.md`.
-- **Deterministic harness.** `blueprint_lint.py` checks ids, references, coverage (F → US, AC → task →
-  test, MVP feature → screen, screen field → data model), sizes, dependency cycles, pack completeness,
-  approvals by hash, and lists stale items after an upstream change. Hooks deny edits to an approved doc
-  without a version bump and phases out of order, ask before merging an evolution, and lint every write.
-- **Changes** go through `/blueprint-change`: impact by ids, cascade to stale items only, re-approval of
-  only what changed.
-- **Online.** A shared doc (through the host's first-party document connector, e.g. Claude Docs) the
-  team edits and comments on — every edit and comment comes back as a proposal you accept or reject
-  before any doc changes — plus a read-only dashboard page: phase status, traceability matrix, sprints,
-  burn-up, open findings.
-- Checkpoints in `~/.claude/dev-state/` like the development workflow; `/dev-resume` lists them.
+- **Architecture** compares complete proposals (stack, services, repos, hosting) and ends in the real
+  folder tree. An extra service has to justify itself.
+- **Design** compares visual directions on the same screen before prototyping the main journey, with a short craft guide
+  (lettering, composition, motion, final check) distilled from [Impeccable](https://github.com/pbakaus/impeccable) and
+  [Emil Kowalski's skills](https://github.com/emilkowalski/skills).
+- **Visual guide**, when several pieces talk to each other: a page with the map, step-by-step journeys (also the ones that
+  fail), what each task adds and a glossary. `/dev-task` uses it to explain each task and keeps it up to date.
+- **Tasks** are detailed one delivery at a time and say what, not how; `/dev-task T-1` plans the how.
+- **Few questions**: only those that change architecture, design or scope. The rest is listed as taken for granted.
+- **Files** in `docs/blueprint/<name>/`: `BLUEPRINT.md`, `DESIGN.md`, `prototype/`, `guide/`, `TASKS.md`. A small lint checks them
+  and a hook keeps approved content from changing unnoticed.
+- One independent review before the approval of a large change, or of anything with several services, money, permissions or personal data.
 
 ```
 /plugin install blueprint@lucasfer13
 ```
 
-Replaces `product-planning` (uninstall it). Documents moved from `docs/product/<slug>/` to
-`docs/blueprint/<project>/`.
+**Coming from 0.2**: the phase commands (`/blueprint-scope`, `-tech`, `-design`, `-backlog`, `-review`, `-change`),
+the online doc and the dashboard are gone, and documents have another format. Finish an open blueprint with 0.2 before updating.
+`/dev-task` still runs its tasks.
 
 ## Development
 
 ```
 python tests/test_guard.py     # guard cases against a throwaway repo
-python tests/test_blueprint.py # blueprint lint and hooks against the fixture
+python tests/test_blueprint.py # blueprint lint and hooks
 python tests/test_agent_retro.py # trace metrics of agent-retro
 scripts/leak-check.sh          # run before every push
 ```

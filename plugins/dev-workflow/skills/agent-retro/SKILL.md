@@ -1,8 +1,8 @@
 ---
 name: agent-retro
 description: >-
-  Retro of the agent workflow from the dev-state traces: metrics per phase (✘, review loops,
-  findings, plan changes, time between gates), reasons grouped by cause, and at most 3 change
+  Retro of the agent workflow from the dev-state traces: lessons noted at each closure, metrics per phase (✘,
+  review loops, findings, plan changes, time between gates), reasons grouped by cause, and at most 3 change
   proposals with evidence — rules to add, rules to drop, pre-flight checks, trace format — that the
   user approves one by one. Use when the user invokes /agent-retro, or says "run the agent retro",
   "workflow metrics", "what keeps failing in our developments", "haz la retro de los agentes".
@@ -16,6 +16,8 @@ from the last saved retro to today; with none saved, the last 30 days.
 
 Golden rule: **the retro proposes, the user decides.** Agents never read these metrics or their
 results; they only get the rules the user approves (agents that know ✘ are counted stop writing them).
+
+`/dev-task` offers it after 5 closed developments with lessons noted; the user can run it at any time.
 
 ## Step 1 — metrics
 
@@ -31,7 +33,9 @@ pattern to `BUCKETS` (with a case in `tests/test_agent_retro.py`) before going o
 
 - Compare with the previous retro in `~/.claude/dev-state/_retro/`: which metric moved after the
   changes approved then. No previous retro → say so.
-- Group the **✘ reasons** by cause, not by phase: environment and permissions (VPN, 403, permission
+- Start from the **lessons**: they hold what no ✘ shows, such as the user changing a decision after the code was
+  written. The script already groups them by cause; read what is under `other` and join those that repeat.
+- Group the **✘ reasons** by cause, not by phase, and join each with the lesson about the same event: environment and permissions (VPN, 403, permission
   classifier, MCP down, missing dev config), decision surfaced late, bug the reviewer caught, QA
   blocked, incomplete plan. Read a whole trace only when its line is not enough.
 - A pattern needs **3 or more cases in different developments**. Fewer is an anecdote: cited, no
@@ -71,7 +75,7 @@ Show the key metrics (5-8 lines), the patterns and the proposals, and **STOP**: 
 
 ## Step 5 — save
 
-`~/.claude/dev-state/_retro/YYYY-MM.md` (`YYYY-MM-DD.md` for a second one in a month): key metrics,
+`~/.claude/dev-state/_retro/YYYY-MM-DD.md`, also when nothing was approved, because it restarts the count: key metrics,
 patterns with their work items, each proposal with its decision (approved / dropped and why), and
 what to look at next time to tell whether it worked.
 
