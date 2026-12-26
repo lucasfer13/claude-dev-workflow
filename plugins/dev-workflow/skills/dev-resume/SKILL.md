@@ -116,6 +116,8 @@ Destroy nothing. Reset nothing. Let the user decide.
   the repository state is compatible → **the approval still stands.** Do not ask
   "¿Apruebas este plan?" again merely because the session changed. Continue from the pending phase.
   The same holds for `mr_approved: true`.
+- `plan_approved: false` with a plan written → it still needs its yes. Do not print the whole plan again: goal, decisions
+  the user has not seen, risks and the plan's path, then gate #1 as in `dev-task` §6.
 - `research_status: complete` → do not research again unless the next action requires it, new
   evidence appeared, or the repo changed materially.
 - `plan_approved: true` → do not plan again. Planning re-enters only on

@@ -35,6 +35,7 @@ that leads, confirmed with the user):
 - `BLUEPRINT.md` — idea or spec, decisions, architecture. [template](templates/BLUEPRINT.md)
 - `DESIGN.md` — only if there is an interface. [template](templates/DESIGN.md)
 - `prototype/` — the clickable prototype.
+- `guide/` — only with several pieces that talk to each other: the visual guide, for the user to learn the system.
 - `TASKS.md` — after the approval. [template](templates/TASKS.md)
 
 The files hold the state: to resume, read them and continue at the first thing missing. Write a file
@@ -76,6 +77,18 @@ Only with an interface. Read [reference/design.md](reference/design.md). In a ne
 architecture, because each limits the other: references, 2-3 directions on the same screen, choice,
 prototype of the main journey, and its texts checked if outsiders will read them. In an existing product, start from its current design system.
 
+### The visual guide
+
+The user cannot approve, now or in each task, what they do not picture. With two or more pieces that talk to each
+other, or when the user asks, copy `templates/guide/` to `<folder>/guide/` and rewrite **only `data.js`**, following
+its comments: the map, the main journeys and at least one that fails, states, channels and words. Skip it for a
+single app and say so.
+
+- Everyday words and one concrete example with real figures; each new term goes in `WORDS`, in one or two sentences.
+- It explains the documents and never decides: what is still open is a likely question of its task. The lint and the approval do not cover it.
+- Open it in the browser before showing it: the page lists broken references at the top. Give the user its full path.
+- The detail of each task (`TASKS` in `data.js`) is added with the tasks of its delivery.
+
 ## 4. Approval
 
 1. Run the lint: `python <this skill>/scripts/blueprint_lint.py <folder>`.
@@ -83,7 +96,7 @@ prototype of the main journey, and its texts checked if outsiders will read them
    money, permissions, personal data, or the user asks. Otherwise say it was skipped and why. Fix blockers and ask the user
    what they must decide; the rest go to `Learned` or to the task they affect. A second pass only if a fix changed a decision.
 3. With nothing left to ask and the files final, show in one message: what will be built, the chosen architecture and why, repos to create, the
-   prototype, risks, what is left to the tasks. **Stop and ask for approval, alone**: never
+   prototype, the guide, risks, what is left to the tasks. **Stop and ask for approval, alone**: never
    together with another question, nor "with whatever you answer here". If the user adds something, settle it, then ask again.
 4. On a clear yes: the same command with `--approve`. "Yes, but change X" is not a yes.
 

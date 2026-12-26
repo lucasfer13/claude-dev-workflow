@@ -17,6 +17,8 @@ request → classify → research → questions (options, no decisions) → you 
   the next task does not work it out again. High-risk changes get an independent QA agent.
 - **Per-phase acceptance criteria** (`rules/reference/transitions.md`): a phase closes only with evidence
   seen in the session. Reports are printed at the two gates, at closure and on a ✘, not at every phase.
+- **You understand before you decide**: complex tasks start with a short plain-words explanation of what changes, with an
+  example, before any question.
 - **Two human gates**: plan approval and final validation before the review request.
 - **Checkpoints** in `~/.claude/dev-state/` so any session can resume a development (`/dev-resume`), plus
   an append-only trace, rendered to a private page only when you ask.
@@ -99,9 +101,11 @@ with two paths:
 - **Design** compares visual directions on the same screen before prototyping the main journey, with a short craft guide
   (lettering, composition, motion, final check) distilled from [Impeccable](https://github.com/pbakaus/impeccable) and
   [Emil Kowalski's skills](https://github.com/emilkowalski/skills).
+- **Visual guide**, when several pieces talk to each other: a page with the map, step-by-step journeys (also the ones that
+  fail), what each task adds and a glossary. `/dev-task` uses it to explain each task and keeps it up to date.
 - **Tasks** are detailed one delivery at a time and say what, not how; `/dev-task T-1` plans the how.
 - **Few questions**: only those that change architecture, design or scope. The rest is listed as taken for granted.
-- **Files** in `docs/blueprint/<name>/`: `BLUEPRINT.md`, `DESIGN.md`, `prototype/`, `TASKS.md`. A small lint checks them
+- **Files** in `docs/blueprint/<name>/`: `BLUEPRINT.md`, `DESIGN.md`, `prototype/`, `guide/`, `TASKS.md`. A small lint checks them
   and a hook keeps approved content from changing unnoticed.
 - One independent review before the approval of a large change, or of anything with several services, money, permissions or personal data.
 

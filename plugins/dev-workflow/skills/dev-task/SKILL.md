@@ -54,7 +54,11 @@ re-evaluating rewrites `verdict*`. A later `/dev-task <id>` without the flag rec
    context until the end, so **read only what the task touches**: first the file list and `grep`, then whole
    files only on the path of the change and its closest analogue. The rest of the repo by signature or excerpt,
    and long command output or library source filtered to the lines that answer the question.
-4. **Questions.** Ask with `AskUserQuestion`: each open choice as options with pros and cons, and
+4. **Explain, then ask.** Before the first question of a COMPLEX or blueprint task, orient the user in under 15
+   lines of plain words: which pieces it touches, what happens today and what will happen, one example with real
+   data, and each new concept in a sentence. No file names, no plan yet. With a blueprint guide, take it from there
+   and give the full path to open it. Each question still stands on its own: that text may be out of sight.
+   Ask with `AskUserQuestion`: each open choice as options with pros and cons, and
    `file:line` context. Nothing pre-selected; a one-line hint is fine. List the conventions you follow
    without asking. An answer that rejects the premise means reframing the question, not forcing an
    option. Never re-ask a settled one.
@@ -79,15 +83,23 @@ re-evaluating rewrites `verdict*`. A later `/dev-task <id>` without the flag rec
    - **Parallel implementers**: independent slices or repos (below).
 6. **Gate #1** (global §7). Show the plan and stop: "¿Apruebas este plan para empezar el desarrollo?" With no
    precedent, the message itself, not only the file, has a short "How the code will look": folder tree, entry
-   point style, what a use case returns, where validation goes, with real file names. The
-   user can change the `Implementation` line when approving. For a new session, say so before the question.
+   point style, what a use case returns, where validation goes, with real file names. End with the answers the user
+   can give, the recommended `Implementation` first, as text and not in a dialog, which could hide the plan:
+   - «apruebo»: approved, and the code goes in a new session (or here, whichever the plan recommends).
+   - «apruebo, sigue aquí» (or «en sesión nueva»): approved, with the other option.
+   - Anything else is a change: update the plan and ask again.
+
+   **Do not mention `/clear` before the yes**: a session cleared too early loses the approval and shows the plan twice.
    After the yes, add to the plan or checkpoint what the user clarified in the conversation, record the
-   approval with `status: active` and one concrete `Next Action`, and stop with the two steps: `/clear` (or
-   `claude --model sonnet`), then "continúa con la PROJ-123". "Sigue aquí" → carry on in this session. Never
+   approval with `status: active` and one concrete `Next Action`, and only then, for a new session, stop with
+   the two steps: `/clear` (or `claude --model sonnet`), then "continúa con la PROJ-123". Never
    switch model mid-session: it discards the prompt cache.
 7. **Branch, implement, QA, document** (§9), then **review** (§15) and **gate #2** (§14).
 8. **Review request.** Read `release-and-review.md` §12 and §16, bump the version if it is manual, verify
-   quickly, push and create it yourself. Then write the lessons (below §21) and close the checkpoint.
+   quickly, push and create it yourself. Write the body to `<id>.pr.md` next to the checkpoint and check it before
+   publishing: `python "<this skill's directory>/../../hooks/guard.py" --check-body <file>` counts the words of each
+   section. Then publish in a separate command, with the literal absolute path: the guard reads the file before the
+   command runs, so it cannot resolve `$VAR` or a file written in that same command. Then write the lessons (below §21) and close the checkpoint.
 
 ### Optional: `/goal` between the gates
 
@@ -289,6 +301,9 @@ end the closure message by offering `/agent-retro`; never start it yourself.
   one is a question for the user.
 - A dependency that is not `done` → say so before starting. An empty repo is normal for the skeleton task.
 - `Acceptance` lines join the criteria of QA and gate #2. A `Security` section goes into the reviewer's brief.
+- **`guide/` exists** → use it to explain the task (§6, step 4). At closure, with the status change, add the task to its
+  done list and correct what turned out different in the map, the journeys or the words; nothing else. Open it once to
+  see that it reports no broken reference. No guide and several pieces → offer it once, do not create it.
 - Set `Status` to `doing` on start and `done` when its review request is merged, or when the user
   accepts it if there is none. What contradicted the blueprint goes as one line under its `Learned`.
 - The user approved something that changes the blueprint's body, such as its folders → edit it with
