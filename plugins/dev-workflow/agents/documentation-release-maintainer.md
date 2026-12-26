@@ -1,12 +1,10 @@
 ---
 name: documentation-release-maintainer
 description: >-
-  Documentation and release-metadata finisher. Use it after GREEN and before the final review on
-  non-trivial changes, and for DOCUMENTATION_ONLY and RELEASE_PREPARATION work. It cleans up
-  temporary and work-item-specific source comments, keeps the comments that explain WHY, updates
-  OpenAPI/Swagger/Scalar documentation for changed APIs, maintains the CHANGELOG in the project's real
-  format, and handles version metadata — REVISION only for dev/develop integration, semantic
-  MAJOR.MINOR.PATCH when preparing PRE. It never changes production logic.
+  Documentation and release-metadata finisher. Optional: the main conversation documents its own
+  changes. Use it only for a large documentation or release-preparation job independent of the current
+  work, or when the user asks. Cleans comments, updates OpenAPI docs, CHANGELOG and version metadata.
+  Never changes production logic.
 model: sonnet
 effort: high
 memory: local

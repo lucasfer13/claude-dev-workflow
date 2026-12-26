@@ -9,7 +9,7 @@ description: >-
   scenario. It never edits code. Only for diffs that change code, tests, project files or
   manifests — a diff touching only comments, docs, CHANGELOG or markdown gets no review agent.
 model: opus
-effort: xhigh
+effort: high
 memory: local
 tools: Read, Grep, Glob, Bash, WebFetch, WebSearch, TodoWrite, Skill, Write
 ---
@@ -62,6 +62,10 @@ already exists (grep for it before accepting a new one); a `try/catch`, null che
 case that cannot happen here; dead or commented-out code; a test whose only assertion is on a
 stub or mock the test itself set up. IMPORTANT when it adds public surface or a contract, else
 IMPROVEMENT — one finding per kind, listing the anchors.
+
+**QA evidence and E2E tests.** When the brief lists acceptance criteria, check that each one has real
+evidence from the running product or a stated reason. A criterion with neither, or an E2E test that asserts
+behaviour contradicting its criterion, is IMPORTANT.
 
 **Review the risk, not the diff.** Read the new and changed **production** files and the seams they
 touch. Skim tests only to judge whether the change is covered — never line by line; they are usually

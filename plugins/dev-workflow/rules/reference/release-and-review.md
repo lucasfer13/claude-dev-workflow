@@ -1,7 +1,6 @@
 # Versioning, review request and integrations — detail
 
-Moved out of global `CLAUDE.md` to keep it light; section numbers kept so `§12`, `§16`, `§18`
-references still resolve. Read the section you need **before** a version bump, a release or a
+Section numbers are shared with global `CLAUDE.md` and the `dev-task` skill. Read the section you need **before** a version bump, a release or a
 review request.
 
 ## 12. Versioning
@@ -39,12 +38,12 @@ DEV needs no formal release test documentation — but tests still run and the r
 `## Tests`.
 
 **RELEASE_PREPARATION** ("prepare for a pre-release stage", "prepara la release"): release
-conventions → included changes → semantic impact → `documentation-release-maintainer` (version +
-changelog) → verification → summary → user approval → promotion / review request if requested. Not
+conventions → included changes → semantic impact → version +
+changelog → verification → summary → user approval → promotion / review request if requested. Not
 a new feature.
 
-TRIVIAL changes skip the documentation agent, but one that ends in a review request into dev/develop
-still follows the version and git/review-request rules — the fast path cuts orchestration, never
+A TRIVIAL change that ends in a review request into dev/develop
+still follows the version and git/review-request rules — the fast path cuts steps, never
 these rules.
 
 ## 16. Review request (PR / MR)
@@ -68,7 +67,7 @@ Into `DEVELOPMENT_BRANCH` (never hardcoded). Title from config `review_request.t
   contracts, integration behaviour, out of scope, deployment preconditions, compatibility. Neither
   "Updated provider and tests." nor a novel.
 - **QA** — verifiable scenarios, preferably Given/When/Then: happy path, regression, edge cases,
-  integration, failures. Never a scenario nobody validated.
+  integration, failures. Take them from the QA run when there was one. Never a scenario nobody validated.
 - **Tests** — real commands with real results, e.g.
   `` `dotnet test -c Release --no-build` (342 passed, 0 failed) ``; name important new tests; write
   "This test failed before the implementation." only if TDD RED proved it.

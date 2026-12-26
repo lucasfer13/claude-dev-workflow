@@ -264,7 +264,7 @@ Finish the mapping in `CentralTicketsProvider` and run
 Expected next state: TDD GREEN.
 
 ## Resume Notes
-- Do NOT rerun architecture planning. Plan v3 is already approved.
+- Do NOT plan again. Plan v3 is already approved.
 - RED has already been demonstrated.
 - Do NOT increment REVISION yet.
 - Documentation and final review are still pending.
@@ -277,15 +277,15 @@ Expected next state: TDD GREEN.
 - **Research Findings** — only the facts needed to resume. Durable project knowledge belongs in agent
   memory, not here.
 - **Approved Plan** — the plan that was actually approved, with enough detail to continue **without
-  re-running architecture**. Not a one-liner. Not approved yet → `Approved: no`.
+  planning again**. Not a one-liner. Not approved yet → `Approved: no`.
 - **Progress** — current state, not a diary. Finished items move into `Completed`.
 - **TDD** — minimal evidence, never a full test log.
 - **Files / Areas Changed** — paths only. Git holds the content.
 - **Current Problem** — updated **immediately** when blocked; `Already tried` and `Do not repeat`
   exist so a fresh session does not re-run a failed strategy.
-- **Transitions** — append-only, one line per phase transition (global `CLAUDE.md` §21): time,
+- **Transitions** — append-only, one line per phase transition (`dev-task` skill §21): time,
   FROM → TO, criteria passed, key evidence. The audit trail of why each phase was left; never rewritten.
-  The full block goes to the trace file (§9).
+  Report blocks go to the trace file (§9).
 - **Next Action** — **the most important section**. Exactly one concrete, executable action, plus the
   expected next state. Never "Continue implementation."
 - **Resume Notes** — what must not be redone.
@@ -328,12 +328,12 @@ Mandatory:
 
 - a request becomes an active development (**initial checkpoint**, even with no work item yet)
 - work item loaded, associated, created, or found to be blocked for a missing parent
-- initial research complete, and any research-loop finding that materially changes architecture
+- initial research complete, and any later finding that materially changes architecture
   understanding, scope, integration or constraints
-- the user answers a functional question → `User Decisions`, before resuming an architect
+- the user answers a functional question → `User Decisions`, before planning
 - every material plan version (`plan_version += 1`), and **immediately** on approval
   (`plan_approved: true`) before any implementation starts
-- **before delegating** any expensive or mutating phase, with `Next Action: Run <phase> for …`
+- **before starting or delegating** any expensive or mutating phase, with `Next Action: Run <phase> for …`
 - branch created → development branch, working branch, HEAD, worktree state
 - TDD RED confirmed — do not wait for implementation
 - after each significant implementation block (a use case, persistence, a screen, an integration);
@@ -341,6 +341,7 @@ Mandatory:
 - **when blocked or when something fails unexpectedly** — before trying a new approach
 - TDD GREEN confirmed
 - documentation phase done
+- QA done or skipped (`phase: validation` while it runs): result, E2E files and reason go in `## Validation`
 - review done (blockers and loop count only)
 - before asking for review-request approval, the checkpoint must already read: implementation
   complete, tests complete, documentation complete, review complete, `waiting_for_mr_approval`
@@ -396,8 +397,8 @@ no `active/` and `completed/` subdirectories are needed and detection stays triv
 
 ## 9. Trace file and trace artifact
 
-`<development-id>.trace.md` next to the checkpoint: the full §21 block of every transition, append-only,
-never rewritten (a correction is a new block). Migrates with the checkpoint (§2). Same "never store"
+`<development-id>.trace.md` next to the checkpoint: one block per report point (gate #1, gate #2, closure, a stop on a ✘;
+`dev-task` skill §21), append-only, never rewritten (a correction is a new block). Migrates with the checkpoint (§2). Same "never store"
 rules as §5. Criteria per phase: `transitions.md`.
 
 ```markdown
@@ -408,25 +409,27 @@ repo_key: acme__shop__orders-api
 working_branch: feat(Orders)/PROJ-123
 development_branch: develop
 ---
-## 2026-09-15 11:40 · RED → GREEN
-Agent: dotnet-implementer
+## 2026-09-15 11:40 · APPROVED → READY
+Phases: BRANCH · RED · GREEN · QA · DOCUMENTED · REVIEWED
 Done: A1-A5: DeregisterAsync, validator with no future date
 Criteria:
 - ✔ build 0 errors · 84 warnings = baseline (after clean)
 - ✔ suite 1177 passed / 0 failed · total = 1172 + 6 − 1 (deletion authorised)
 - – refactor: not applicable (no new duplication)
-Attempts: 1 — new warning CS8618 → initialized
+Findings: 0 CRITICAL · 1 IMPORTANT
+Fix loops: 1
+Attempts: GREEN ✘ new warning CS8618
 Review:
 - `git diff --stat develop...a52da3a`
-Next: documentation on the diff
+Next: gate #2
 ```
 
 Heading `## <YYYY-MM-DD HH:mm> · FROM → TO`, `TO` from the phase names in `transitions.md` (the page's
-phase rail reads them). Criteria marks: `✔ ✘ ⚠ –`; an unmarked criterion renders as ⚠. A block may be
+phase rail reads them, together with the `Phases` line). Criteria marks: `✔ ✘ ⚠ –`; an unmarked criterion renders as ⚠. A block may be
 written in the user's language — the render script accepts either the English keywords above or their
-Spanish equivalents (`Agente · Hecho · Criterios · Intentos · Para revisar · Siguiente`).
+Spanish equivalents (`Fases · Agente · Hecho · Criterios · Intentos · Para revisar · Siguiente`).
 
-**Publish** only at gate #1, gate #2, closure, and any stop on a ✘ — the file is appended at every transition:
+**Publish** after appending each block:
 
 ```bash
 python ~/.claude/dev-workflow/scripts/render.py <dev-state>/<repo-key>/<id>.trace.md <scratchpad>/trace-<id>/index.html

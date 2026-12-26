@@ -1,7 +1,7 @@
 {
   "name": "dev-workflow",
-  "version": "0.2.0",
-  "description": "Evidence-gated development workflow for Claude Code: stack-routed architects that ask before deciding, TDD implementers, reviewer, two human approval gates, per-phase acceptance criteria, persistent checkpoints with a trace page, and a PreToolUse guard.",
+  "version": "0.3.0",
+  "description": "Evidence-gated development workflow for Claude Code: one conversation researches, asks, plans, implements with TDD and documents, an independent reviewer checks it, two human approval gates, per-phase acceptance criteria, persistent checkpoints with a trace page, and a PreToolUse guard.",
   "author": {
     "name": "lucasfer13"
   },

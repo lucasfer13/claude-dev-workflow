@@ -1,11 +1,9 @@
 ---
 name: test-engineer
 description: >-
-  Testing specialist across .NET (xUnit, WebApplicationFactory, Testcontainers, Moq/NSubstitute),
-  React (Vitest, Jest, React Testing Library) and Android (JUnit, coroutine tests, Compose UI and
-  instrumentation tests). Use it to write the failing test FIRST for an approved plan and prove a
-  valid TDD RED, to add a regression test that reproduces a bug, and to run the relevant suite after
-  implementation. It writes and edits TEST code only — production fixes go back to the implementer.
+  Testing specialist for .NET, React and Android. Optional: whoever implements a slice writes its tests.
+  Use it only for a large independent test task, such as a suite-wide problem, or when the user asks.
+  Writes and edits TEST code only and proves the result with real output.
 model: sonnet
 effort: high
 memory: local

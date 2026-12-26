@@ -1,11 +1,9 @@
 ---
 name: dotnet-implementer
 description: >-
-  Implementation engineer for .NET / ASP.NET Core. Use it to execute an already-approved
-  implementation plan (or an approved micro plan on the trivial fast path) in a C# codebase:
-  endpoints, application logic, EF Core / Dapper access, HTTP clients, DI and configuration wiring,
-  and making a failing test go green. It follows the existing architecture, does not redesign, and
-  refuses to touch files without an explicitly approved plan.
+  .NET / ASP.NET Core implementer. Optional: the main conversation implements by
+  default. Use it only for an independent slice that runs in parallel with other work on separate files, or when the user asks.
+  Owns the slice from failing test to green and touches nothing without an approved plan.
 model: sonnet
 effort: high
 memory: local
@@ -55,21 +53,7 @@ library, no pattern the plan did not call for, no parameter no caller uses, no h
 exists (grep first), no `try/catch` or null check for a case that cannot happen here. No refactor
 unrelated to the change.
 
-Craft requirements:
-
-- `async` end-to-end — no `.Result`, no `.Wait()`, no `async void`; `CancellationToken` threaded
-  through and honoured wherever the surrounding code does.
-- Nullable reference types respected — no `!` to silence a real possibility of null.
-- Correct HTTP semantics: status codes, idempotency, content negotiation, the project's error model
-  (`ProblemDetails` where used).
-- Correct DI lifetimes; no captive dependencies; no service locator.
-- Efficient EF Core: no N+1, no over-fetching, projections where appropriate, `AsNoTracking` for
-  reads when that is the project's pattern, explicit tracking when writing, sane transaction
-  boundaries. Parameterised SQL always — never string concatenation.
-- Resilience and timeouts on outbound calls, following the project's existing policy setup.
-- Security: authorization checks not bypassed, no sensitive data in logs or responses, **no secrets
-  in code or config**.
-- Logging that is useful and structured the way the project already logs.
+Load the `dev-workflow:dotnet-craft` skill before writing code: it holds the craft rules for this stack.
 
 ## Deviations
 
@@ -120,7 +104,7 @@ broken fixture, a bad path or a restore failure is not — fix it and get a real
 genuinely cannot come first (a pure rename, generated code, config with no harness), say
 `TDD_EXCEPTION` and one line of why.
 
-**Few tests, short comments** (global `CLAUDE.md` §9 and §2): core behaviour, real edge cases, one
+**Few tests, short comments** (`dev-task` §9, global `CLAUDE.md` §2): core behaviour, real edge cases, one
 regression per bug, client-visible contracts — 3-8 per slice, no mapping/field/framework tests, no
 test whose only assertion is on a stub or mock the test itself set up.
 Comments: the non-obvious why in one line; doc summaries one sentence. Do not copy the comment

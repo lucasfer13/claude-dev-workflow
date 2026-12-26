@@ -39,7 +39,7 @@ h1{margin:0;font-size:24px;font-weight:600;line-height:1.25;text-wrap:balance}
 .meta b{color:var(--ink);font-weight:500}
 .status{display:inline-flex;align-items:center;gap:6px;font-weight:500}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
-.rail{display:grid;grid-template-columns:repeat(14,1fr);gap:4px}
+.rail{display:grid;grid-template-columns:repeat(15,1fr);gap:4px}
 .step{display:flex;flex-direction:column;gap:4px;min-width:0}
 .bar{height:6px;border-radius:3px;background:var(--line)}
 .step.done .bar{background:var(--ok)}
@@ -47,7 +47,7 @@ h1{margin:0;font-size:24px;font-weight:600;line-height:1.25;text-wrap:balance}
 .step.now .bar{background:var(--accent)}
 .step span{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .step.now span{color:var(--ink);font-weight:500}
-@media (max-width:640px){.rail{grid-template-columns:repeat(7,1fr);row-gap:10px}}
+@media (max-width:640px){.rail{grid-template-columns:repeat(5,1fr);row-gap:10px}}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted)}
 .list{display:flex;flex-direction:column;gap:14px}
 article{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
@@ -99,8 +99,8 @@ footer{font-size:12px;color:var(--muted)}
 <script>
 (function(){
   var data = JSON.parse(document.getElementById('trace-data').textContent);
-  var PHASES = ['CLASSIFIED','QUESTIONS','PLAN','APPROVED','BRANCH','RED','GREEN','REFACTORED','DOCUMENTED','REVIEWED','READY','REVISION','MR','COMPLETED'];
-  var LABELS = ['Classify','Questions','Plan','Gate #1','Branch','RED','GREEN','Refactor','Docs','Review','Gate #2','Version','Review req.','Close'];
+  var PHASES = ['CLASSIFIED','QUESTIONS','PLAN','APPROVED','BRANCH','RED','GREEN','REFACTORED','QA','DOCUMENTED','REVIEWED','READY','REVISION','MR','COMPLETED'];
+  var LABELS = ['Classify','Questions','Plan','Gate #1','Branch','RED','GREEN','Refactor','QA','Docs','Review','Gate #2','Version','Review req.','Close'];
   var MARK = {ok:'✔', fail:'✘', warn:'⚠', na:'–'};
 
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
@@ -120,6 +120,13 @@ footer{font-size:12px;color:var(--muted)}
 
   var reached = {}, failed = {};
   blocks.forEach(function(b){
+    (b.extra||[]).forEach(function(x){
+      if (!/^(phases|fases)$/i.test(x.k)) return;
+      x.v.toUpperCase().split(/[·,]/).forEach(function(p){
+        var j = PHASES.indexOf(p.trim());
+        if (j >= 0) { reached[j]=true; delete failed[j]; }
+      });
+    });
     var i = PHASES.indexOf(b.to);
     if (i < 0) return;
     if (b.criteria.some(function(c){return c.state==='fail';})) failed[i]=true; else { reached[i]=true; delete failed[i]; }

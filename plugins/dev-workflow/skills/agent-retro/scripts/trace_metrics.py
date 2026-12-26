@@ -36,6 +36,8 @@ REWORK = re.compile(r"RE-?_?REVIEW|REVIEW_FIX|FIX LOOP|\bFIX(ED|ES)?\b.*LOOP|QUA
 PLAN_CHANGE = re.compile(r"CHANGE|REAPPROVED|PLAN_REVISION|DRIFT", re.I)
 CRITICAL = re.compile(r"\b(\d{1,2}) ?CRIT(?:ICAL)?\b")
 IMPORTANT = re.compile(r"\b(\d{1,2}) ?IMP(?:ORTANT)?\b")
+FIX_LOOPS = re.compile(r"^(?:Fix loops|Rondas de arreglo): (\d+)", re.M)
+ATTEMPTS = re.compile(r"^(?:Attempts|Intentos):\s*")
 FINDINGS_LINE = re.compile(r"^(?:Findings|Hallazgos): (\d+) CRITICAL · (\d+) IMPORTANT", re.M)
 
 
@@ -78,9 +80,18 @@ def parse(text):
 
 
 def failures(entry):
-    """✘ lines of an entry, charged to the phase being closed (the first step)."""
-    lines = [l.strip(" -") for l in entry.text.splitlines() if "✘" in l]
-    return [(bucket(entry.steps[0]) if entry.steps else None, l) for l in lines]
+    """✘ lines of an entry, charged to the phase an `Attempts:` item names, else to the one being closed (first step)."""
+    default = bucket(entry.steps[0]) if entry.steps else None
+    found = []
+    for line in entry.text.splitlines():
+        if "✘" not in line:
+            continue
+        if ATTEMPTS.match(line):
+            items = [i.strip() for i in ATTEMPTS.sub("", line).split(";") if "✘" in i]
+            found += [(bucket(i.split("✘")[0]) or default, i) for i in items]
+        else:
+            found.append((default, line.strip(" -")))
+    return found
 
 
 def findings(entry):
@@ -110,7 +121,8 @@ def metrics(entries):
         "entries": len(entries),
         "failures": [f for e in entries for f in failures(e)],
         "attempts": sum(1 for e in entries for l in e.body if l.strip().startswith(("Attempts", "Intentos"))),
-        "rework": sum(1 for e in entries if REWORK.search(" ".join(e.steps))),
+        "rework": sum(1 for e in entries if REWORK.search(" ".join(e.steps)))
+        + sum(int(n) for e in entries for n in FIX_LOOPS.findall(e.text)),
         "plan_changes": sum(1 for e in entries if PLAN_CHANGE.search(" ".join(e.steps))),
         "critical": sum(c for c, _ in found),
         "important": sum(i for _, i in found),

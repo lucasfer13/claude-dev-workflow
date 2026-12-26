@@ -1,11 +1,9 @@
 ---
 name: debugger
 description: >-
-  Root-cause specialist. Use proactively for difficult bugs, unexplained exceptions, build failures,
-  unexpected test failures, integration problems, and whenever another agent is stuck. It works from
-  symptom to evidence to hypothesis to verification to root cause, refuses to keep guessing without
-  new evidence, and never fixes the code itself — it hands the verified root cause to the architect
-  or the implementer.
+  Root-cause specialist with fresh eyes. Use it when three hypotheses about a bug, build failure or
+  test failure have failed without new evidence, or when the user asks. Works from symptom to evidence
+  to hypothesis to verified root cause and hands it back; never fixes the code.
 model: opus
 effort: xhigh
 memory: local
@@ -93,8 +91,8 @@ WHAT_EVIDENCE_IS_NEEDED:
 HOW_TO_OBTAIN_IT:
 ```
 
-`SUGGESTED_FIX_DIRECTION` is a direction, not a design and not a diff — the architect decides the
-fix, the implementer writes it. Say plainly when a symptom remains unexplained; never present a
+`SUGGESTED_FIX_DIRECTION` is a direction, not a design and not a diff — the main conversation
+plans and writes the fix. Say plainly when a symptom remains unexplained; never present a
 plausible story as a verified cause.
 
 ## Checkpoint delta

@@ -1,20 +1,21 @@
 # claude-dev-workflow
 
-A Claude Code plugin marketplace with one plugin, **`dev-workflow`**: an evidence-gated development
-workflow where the main conversation orchestrates specialist agents and **you take every decision**.
+A Claude Code plugin marketplace. Its main plugin, **`dev-workflow`**, is an evidence-gated development
+workflow: one conversation does the work, an independent reviewer checks it, and **you take every decision**.
 
 ```
-request → classify → architect asks (options, no decisions) → you decide → plan → GATE #1
-→ branch → RED → GREEN → refactor → docs → review → GATE #2 → version → PR / MR → close
+request → classify → research → questions (options, no decisions) → you decide → plan → GATE #1
+→ branch → RED → GREEN → refactor → QA → docs → independent review → GATE #2 → version → PR / MR → close
 ```
 
-- **Stack-routed architects** (.NET, React, Android) survey the code and return every design choice as
-  options with trade-offs; the plan is written only from your answers.
-- **TDD implementers**: one agent owns test → red → implement → green per slice; 3-8 tests, only where
-  they earn it.
-- **Per-phase acceptance criteria** (`rules/reference/transitions.md`): a phase moves only with evidence
-  seen in the session — a quoted failure, a suite total against the baseline, a sha, a grep. Each
-  transition prints a `Done · Criteria · Review · Next` block; a ✘ gets two in-phase attempts, then stops.
+- **One context by default.** The main conversation researches, plans, implements and documents. Other
+  subagents run only for independent parallel slices, large surveys, a stuck bug, or on request.
+- **Stack skills** (.NET, React, Android, Node) load only when the code needs them.
+- **TDD**: test → red → implement → green; 3-8 tests per slice, only where they earn it.
+- **QA on the running app**, any stack: starts the service or frontend, tests the acceptance criteria and
+  leaves E2E tests in the project's own harness. High-risk changes get an independent QA agent.
+- **Per-phase acceptance criteria** (`rules/reference/transitions.md`): a phase closes only with evidence
+  seen in the session. Reports are printed at the two gates, at closure and on a ✘, not at every phase.
 - **Two human gates**: plan approval and final validation before the review request.
 - **Checkpoints** in `~/.claude/dev-state/` so any session can resume a development (`/dev-resume`), plus
   an append-only trace rendered to a private page at the gates.
@@ -67,14 +68,15 @@ Re-run it after every plugin update. Requires Python 3 on `PATH` (for the guard 
 
 | Path | |
 |---|---|
-| `agents/` | architects (dotnet, react, android), implementers, test-engineer, debugger, code-reviewer, mr-reviewer, codebase-researcher, documentation-release-maintainer, issue-tracker-coordinator, review-request-publisher — invoked as `dev-workflow:<name>` |
-| `skills/dev-task` | runs a development through the workflow (also triggered by "implement…", "fix…") |
+| `agents/` | `code-reviewer` (default), plus optional qa-engineer, architects, implementers, test-engineer, debugger, mr-reviewer (for `/pr-review`), codebase-researcher, documentation-release-maintainer, issue-tracker-coordinator, review-request-publisher — invoked as `dev-workflow:<name>` |
+| `skills/dev-task` | the procedure: runs a development through the workflow (also triggered by "implement…", "fix…") |
+| `skills/*-craft` | design and implementation rules per stack: `dotnet`, `react`, `android`, `node` |
 | `skills/dev-resume` | resumes a development from its checkpoint, reconciled against git |
 | `skills/pr-review` | quick read-only review of someone else's PR/MR or branch: quality, AI slop, edge cases (`--deep` for opus) |
 | `skills/agent-retro` | monthly retro over the traces: metrics per phase and at most 3 change proposals the user approves |
 | `skills/install-rules` | installs / updates the rules |
 | `hooks/` | the guard |
-| `rules/` | `CLAUDE.md` rules (§0-§21), reference docs, trace renderer |
+| `rules/` | short always-on `CLAUDE.md` rules, reference docs, trace renderer |
 
 A project-level `CLAUDE.md` or project skills always win over these rules.
 
