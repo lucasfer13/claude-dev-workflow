@@ -146,6 +146,9 @@ operations. Check their numbers yourself.
 - **Few tests**: core behaviour, edge cases that can really happen, one regression per bug, contracts a
   client reads. Normally 3-8 per slice. None for mappings, field copies, getters, framework behaviour,
   or an assertion on a stub the test itself set up. Parameterise instead of repeating.
+- **Prove that they protect**, before the review: break each key behaviour once (drop a field, change an order, skip
+  a branch) and see a test fail; undo it. Try inputs with the empty or absent value and with the longest real one.
+- **Every wait in a test has a limit**, so a missing answer fails that test and does not hang the suite.
 - **`TDD_EXCEPTION`**, with one line of why: docs, generated code, visual-only changes, config with no
   harness, or disproportionate test infrastructure.
 - **Missing material never leaves the main branch red**: a known failure hides the next one. Put that check
