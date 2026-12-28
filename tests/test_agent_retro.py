@@ -90,6 +90,17 @@ class CompactTraceTests(unittest.TestCase):
     def test_lead_time_runs_from_the_approval_to_gate_2(self):
         self.assertEqual(self.m["lead_h"], 6.5)
 
+    def test_the_wait_for_the_user_after_gate_2_is_not_lead_time(self):
+        closed = "## 2026-12-16 09:00 · READY → COMPLETED\nDone: merged\n"
+        self.assertEqual(tm.metrics(tm.parse(COMPACT + closed))["lead_h"], self.m["lead_h"])
+        without_gate_2 = "## 2026-12-14 10:00 · PLAN → APPROVED\n" + closed
+        self.assertIsNone(tm.metrics(tm.parse(without_gate_2))["lead_h"])
+
+    def test_a_failure_repeated_in_a_later_block_counts_once(self):
+        block = "## 2026-12-14 {} · APPROVED → READY\nAttempts: QA ✘ wrong language; REVIEWED ✘ test hung\n"
+        m = tm.metrics(tm.parse(block.format("16:30") + block.format("17:30")))
+        self.assertEqual(m["failures"], [("qa", "QA ✘ wrong language"), ("review", "REVIEWED ✘ test hung")])
+
     def test_fix_loops_and_findings_are_counted(self):
         self.assertEqual((self.m["rework"], self.m["critical"], self.m["important"]), (2, 1, 2))
 
