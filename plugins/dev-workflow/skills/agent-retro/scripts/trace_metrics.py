@@ -139,13 +139,15 @@ def metrics(entries):
         for s in e.steps:
             stamps[bucket(s)].append(e.stamp)
     lead = None
-    if stamps["gate1"] and stamps["gate2"]:
-        g1, g2 = min(stamps["gate1"]), max(stamps["gate2"])
+    # Only an entry that ends in READY: the one that starts there is written after the user answers.
+    ready = [e.stamp for e in entries if e.steps and bucket(e.steps[-1]) == "gate2"]
+    if stamps["gate1"] and ready:
+        g1, g2 = min(stamps["gate1"]), max(ready)
         lead = (g2 - g1).total_seconds() / 3600 if g2 >= g1 else None
     found = [f for f in map(findings, entries) if f]
     return {
         "entries": len(entries),
-        "failures": [f for e in entries for f in failures(e)],
+        "failures": list(dict.fromkeys(f for e in entries for f in failures(e))),
         "lessons": [l for e in entries for l in lessons(e)],
         "attempts": sum(1 for e in entries for l in e.body if l.strip().startswith(("Attempts", "Intentos"))),
         "rework": sum(1 for e in entries if REWORK.search(" ".join(e.steps)))
